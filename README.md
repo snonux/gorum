@@ -1,3 +1,3 @@
-# gogios
+# Gorum
 
-Minimalist monitoring system, compatible with the Nagios Check API.
+Gogios is a minimalistic quorum manager.
