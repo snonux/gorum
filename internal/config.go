@@ -6,15 +6,9 @@ import (
 	"os"
 )
 
-type participant struct {
-	Hostname string
-	Port     int
-}
-
 type config struct {
-	Hostname     string
-	Port         int
-	Participants []participant
+	Address      string
+	Participants []string
 }
 
 func newConfig(configFile string) (config, error) {

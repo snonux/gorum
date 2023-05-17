@@ -2,7 +2,6 @@ package internal
 
 import (
 	"context"
-	"fmt"
 	"log"
 )
 
@@ -25,8 +24,7 @@ func Run(ctx context.Context, configFile string) {
 		}
 	}()
 
-	address := fmt.Sprintf("%s:%d", config.Hostname, config.Port)
-	if err := startTcpServer(ctx, address, ch); err != nil {
+	if err := startTcpServer(ctx, config.Address, ch); err != nil {
 		panic(err)
 	}
 }

@@ -1,9 +1,8 @@
 {
-  "Hostname": "earth",
-  "Port": 1234,
+  "Address": "earth:1234",
   "Participants": [
-    { "Hostname": "earth", "Port": 1234 },
-    { "Hostname": "earth", "Port": 2341 },
-    { "Hostname": "earth", "Port": 3412 }
+    "earth:1234",
+    "earth:2341",
+    "earth:3412"
   ]
 }
