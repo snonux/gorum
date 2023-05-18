@@ -38,11 +38,19 @@ func newConfig(configFile string) (config, error) {
 }
 
 func (c config) isParticipant(remoteAddr string) bool {
-	return c.isParticipantWithLookup(remoteAddr, net.LookupIP)
+	remoteAddr = stripPort(remoteAddr)
+
+	for _, participant := range c.Participants {
+		if remoteAddr == stripPort(participant) {
+			return true
+		}
+	}
+
+	return false
 }
 
 func (c config) isParticipantWithLookup(remoteAddr string, lookupIP func(string) ([]net.IP, error)) bool {
-	remoteIP := stripPort(remoteAddr)
+	remoteAddr = stripPort(remoteAddr)
 
 	for _, participant := range c.Participants {
 		ips, err := lookupIP(stripPort(participant))
@@ -52,7 +60,7 @@ func (c config) isParticipantWithLookup(remoteAddr string, lookupIP func(string)
 		}
 
 		for _, ip := range ips {
-			if remoteIP == ip.String() {
+			if remoteAddr == ip.String() {
 				return true
 			}
 		}

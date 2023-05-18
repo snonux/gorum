@@ -15,6 +15,20 @@ func TestStripPort(t *testing.T) {
 func TestIsParticipant(t *testing.T) {
 	config := config{Participants: []string{"localhost:1234", "hamburger:4321"}}
 
+	remoteAddr := "localhost:323232"
+	if !config.isParticipant(remoteAddr) {
+		t.Errorf("%s should be participant of %v", remoteAddr, config.Participants)
+	}
+
+	remoteAddr = "foo.zone:2345"
+	if config.isParticipant(remoteAddr) {
+		t.Errorf("%s should not be participant of %v", remoteAddr, config.Participants)
+	}
+}
+
+func TestIsParticipantWithLookup(t *testing.T) {
+	config := config{Participants: []string{"localhost:1234", "hamburger:4321"}}
+
 	lookupIP := func(addr string) ([]net.IP, error) {
 		switch addr {
 		case "localhost":

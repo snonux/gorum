@@ -24,18 +24,18 @@ func startTcpServer(ctx context.Context, config config, ch chan<- vote) error {
 			continue
 		}
 
-		if !config.isParticipant(conn.RemoteAddr().String()) {
+		if !config.isParticipantWithLookup(conn.RemoteAddr().String(), net.LookupIP) {
 			log.Printf("Denying connection, peer not a participant: %v\n", conn.RemoteAddr().String())
 			conn.Close()
 			continue
 		}
 
 		log.Printf("Client connected: %s\n", conn.RemoteAddr().String())
-		go handleConnection(ctx, conn, ch)
+		go handleConnection(ctx, config, conn, ch)
 	}
 }
 
-func handleConnection(ctx context.Context, conn net.Conn, ch chan<- vote) {
+func handleConnection(ctx context.Context, config config, conn net.Conn, ch chan<- vote) {
 	defer conn.Close()
 	remoteAddr := conn.RemoteAddr().String()
 
@@ -53,7 +53,7 @@ func handleConnection(ctx context.Context, conn net.Conn, ch chan<- vote) {
 			}
 
 			log.Printf("Received message from %s: %s", remoteAddr, message)
-			ch <- newVote(remoteAddr, message)
+			ch <- newVote(config, remoteAddr, message)
 
 			conn.Write([]byte(message))
 		}
