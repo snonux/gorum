@@ -38,10 +38,14 @@ func newConfig(configFile string) (config, error) {
 }
 
 func (c config) isParticipant(remoteAddr string) bool {
+	return c.isParticipantWithLookup(remoteAddr, net.LookupIP)
+}
+
+func (c config) isParticipantWithLookup(remoteAddr string, lookupIP func(string) ([]net.IP, error)) bool {
 	remoteIP := stripPort(remoteAddr)
 
 	for _, participant := range c.Participants {
-		ips, err := net.LookupIP(stripPort(participant))
+		ips, err := lookupIP(stripPort(participant))
 		if err != nil {
 			log.Println(err)
 			continue
