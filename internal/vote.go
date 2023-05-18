@@ -1,9 +1,16 @@
 package internal
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 type vote struct {
-	From string
-	IDs  []string
+	from string
+	ids  []string
 	time time.Time
+}
+
+func newVote(from, message string) vote {
+	return vote{stripPort(from), strings.Split(strings.TrimSpace(message), " "), time.Now()}
 }

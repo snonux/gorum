@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log"
 	"net"
-	"time"
 )
 
 func startTcpServer(ctx context.Context, config config, ch chan<- vote) error {
@@ -54,7 +53,7 @@ func handleConnection(ctx context.Context, conn net.Conn, ch chan<- vote) {
 			}
 
 			log.Printf("Received message from %s: %s", remoteAddr, message)
-			ch <- vote{From: remoteAddr, time: time.Now()}
+			ch <- newVote(remoteAddr, message)
 
 			conn.Write([]byte(message))
 		}
