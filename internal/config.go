@@ -3,10 +3,14 @@ package internal
 import (
 	"encoding/json"
 	"io/ioutil"
+	"log"
+	"net"
 	"os"
+	"strings"
 )
 
 type config struct {
+	StateDir     string
 	Address      string
 	Participants []string
 }
@@ -31,4 +35,29 @@ func newConfig(configFile string) (config, error) {
 	}
 
 	return config, nil
+}
+
+func (c config) isParticipant(remoteAddr string) bool {
+	remoteIP := stripPort(remoteAddr)
+
+	for _, participant := range c.Participants {
+		ips, err := net.LookupIP(stripPort(participant))
+		if err != nil {
+			log.Println(err)
+			continue
+		}
+
+		for _, ip := range ips {
+			if remoteIP == ip.String() {
+				return true
+			}
+		}
+	}
+
+	return false
+}
+
+func stripPort(addr string) string {
+	parts := strings.Split(addr, ":")
+	return parts[0]
 }

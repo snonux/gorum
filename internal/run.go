@@ -2,7 +2,6 @@ package internal
 
 import (
 	"context"
-	"log"
 )
 
 func Run(ctx context.Context, configFile string) {
@@ -12,19 +11,20 @@ func Run(ctx context.Context, configFile string) {
 	}
 
 	ch := make(chan vote)
+	quorum := make(quorumMap)
 
 	go func() {
 		for {
 			select {
 			case vote := <-ch:
-				log.Println(vote)
+				quorum.vote(vote)
 			case <-ctx.Done():
 				return
 			}
 		}
 	}()
 
-	if err := startTcpServer(ctx, config.Address, ch); err != nil {
+	if err := startTcpServer(ctx, config, ch); err != nil {
 		panic(err)
 	}
 }

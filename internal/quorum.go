@@ -1,6 +1,9 @@
 package internal
 
-import "time"
+import (
+	"log"
+	"time"
+)
 
 type quorum struct {
 	ID    string
@@ -9,3 +12,7 @@ type quorum struct {
 }
 
 type quorumMap map[string]quorum
+
+func (q quorumMap) vote(v vote) {
+	log.Printf("Adding vote %v", v)
+}

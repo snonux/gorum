@@ -1,4 +1,5 @@
 {
+  "StateDir": "./",
   "Address": "earth:1234",
   "Participants": [
     "earth:1234",
