@@ -2,6 +2,7 @@ package internal
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/ioutil"
 	"log"
 	"net"
@@ -35,6 +36,16 @@ func newConfig(configFile string) (config, error) {
 	}
 
 	return config, nil
+}
+
+func (c config) participantNumber(participant string) (int, error) {
+	for i, participant_ := range c.Participants {
+		if participant == stripPort(participant_) {
+			return i, nil
+		}
+	}
+
+	return 0, fmt.Errorf("participant %s not found", participant)
 }
 
 func (c config) isParticipant(remoteAddr string) bool {

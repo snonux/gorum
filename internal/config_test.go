@@ -12,6 +12,31 @@ func TestStripPort(t *testing.T) {
 	}
 }
 
+func TestParticipantNumber(t *testing.T) {
+	config := config{Participants: []string{"localhost:1234", "hamburger:4321"}}
+
+	num, err := config.participantNumber("localhost")
+	if err != nil {
+		t.Errorf(err.Error())
+	}
+	if num != 0 {
+		t.Errorf("localhost should be participant number 0 but is %d", num)
+	}
+
+	num, err = config.participantNumber("hamburger")
+	if err != nil {
+		t.Errorf(err.Error())
+	}
+	if num != 1 {
+		t.Errorf("hamburger should be participant number 1 but is %d", num)
+	}
+
+	_, err = config.participantNumber("doener")
+	if err == nil {
+		t.Errorf("doener is not a participant")
+	}
+}
+
 func TestIsParticipant(t *testing.T) {
 	config := config{Participants: []string{"localhost:1234", "hamburger:4321"}}
 

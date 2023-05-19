@@ -17,7 +17,7 @@ func (q quorumMap) vote(v vote) {
 	q[v.from] = v
 }
 
-func (q quorumMap) score() (scores []score) {
+func (q quorumMap) score(config config) (scores []score) {
 	q.cleanExpired()
 	scoreMap := make(map[string]int)
 
@@ -33,7 +33,14 @@ func (q quorumMap) score() (scores []score) {
 	}
 
 	sort.Slice(scores, func(i, j int) bool {
-		return scores[i].score < scores[j].score
+		if scores[i].score != scores[j].score {
+			return scores[i].score > scores[j].score
+		}
+
+		// Score tie, use participant number.
+		i_, _ := config.participantNumber(scores[i].id)
+		j_, _ := config.participantNumber(scores[j].id)
+		return i_ < j_
 	})
 
 	return
