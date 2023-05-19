@@ -6,10 +6,12 @@ import (
 	"time"
 )
 
+const voteExpiry = 20 * time.Second
+
 type vote struct {
-	from string
-	ids  []string
-	time time.Time
+	from      string
+	ids       []string
+	expiresAt time.Time
 }
 
 func newVote(config config, from, message string) vote {
@@ -22,5 +24,10 @@ func newVote(config config, from, message string) vote {
 		ids = append(ids, id)
 	}
 
-	return vote{stripPort(from), ids, time.Now()}
+	return vote{stripPort(from), ids, time.Now().Add(voteExpiry)}
+}
+
+func (v vote) expired() bool {
+	now := time.Now()
+	return now.After(v.expiresAt) || now.Equal(v.expiresAt)
 }

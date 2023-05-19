@@ -2,6 +2,7 @@ package internal
 
 import (
 	"testing"
+	"time"
 )
 
 func TestVote(t *testing.T) {
@@ -22,5 +23,22 @@ func TestVote(t *testing.T) {
 
 	if v.ids[1] != "bay" {
 		t.Errorf("Expected vote 2 to be bay but is %s", v.ids[1])
+	}
+}
+
+func TestVoteExpiry(t *testing.T) {
+	config := config{Participants: []string{"foo:1234", "bay:4321"}}
+	v := newVote(config, "earth:334234", " foo bar baz bay\n")
+
+	// Set expiry 1h into the future
+	v.expiresAt = time.Now().Add(1 * time.Hour)
+	if v.expired() {
+		t.Errorf("Didn't expect vote to be expired")
+	}
+
+	// Set expiry to now
+	v.expiresAt = time.Now()
+	if !v.expired() {
+		t.Errorf("Expected vote to be expired")
 	}
 }
