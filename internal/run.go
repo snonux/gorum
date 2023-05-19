@@ -3,6 +3,7 @@ package internal
 import (
 	"context"
 	"log"
+	"time"
 )
 
 func Run(ctx context.Context, configFile string) {
@@ -25,6 +26,8 @@ func Run(ctx context.Context, configFile string) {
 					continue
 				}
 				log.Printf("The current leader node is %s", winner)
+			case <-time.After(voteExpiry):
+				quorum.cleanExpired()
 			case <-ctx.Done():
 				return
 			}

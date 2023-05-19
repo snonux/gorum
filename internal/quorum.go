@@ -27,7 +27,6 @@ func (q quorumMap) winner(config config) (string, error) {
 }
 
 func (q quorumMap) score(config config) (scores []score) {
-	q.cleanExpired()
 	scoreMap := make(map[string]int)
 
 	for _, vote := range q {
