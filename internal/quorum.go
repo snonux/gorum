@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"fmt"
 	"log"
 	"sort"
 )
@@ -15,6 +16,14 @@ type score struct {
 func (q quorumMap) vote(v vote) {
 	log.Printf("Adding vote %v", v)
 	q[v.from] = v
+}
+
+func (q quorumMap) winner(config config) (string, error) {
+	scores := q.score(config)
+	if len(scores) == 0 {
+		return "", fmt.Errorf("unable to find a winner, empty score list")
+	}
+	return scores[0].id, nil
 }
 
 func (q quorumMap) score(config config) (scores []score) {

@@ -64,6 +64,11 @@ func TestTieScore(t *testing.T) {
 		if scores[0].id != "foo" || scores[0].score != 3 {
 			t.Errorf("Expected score[0] to be {foo,3}: %v", scores[0])
 		}
+
+		winner, _ := quorum.winner(config)
+		if winner != "foo" {
+			t.Errorf("Expected the winner to be foo but is: %s", winner)
+		}
 	})
 
 	t.Run("Second tie score test", func(t *testing.T) {
@@ -79,6 +84,11 @@ func TestTieScore(t *testing.T) {
 		}
 		if scores[0].id != "bar" || scores[0].score != 3 {
 			t.Errorf("Expected score[0] to be {bar,3}: %v", scores[0])
+		}
+
+		winner, _ := quorum.winner(config)
+		if winner != "bar" {
+			t.Errorf("Expected the winner to be bar but is: %s", winner)
 		}
 	})
 }
