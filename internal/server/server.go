@@ -1,4 +1,4 @@
-package internal
+package server
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 	"codeberg.org/snonux/gorum/internal/vote"
 )
 
-func runServer(ctx context.Context, conf config.Config) {
+func Start(ctx context.Context, conf config.Config) {
 	ch := make(chan vote.Vote)
 	quo := make(quorum.Quorum)
 
@@ -33,7 +33,7 @@ func runServer(ctx context.Context, conf config.Config) {
 		}
 	}()
 
-	if err := startTcpServer(ctx, conf, ch); err != nil {
+	if err := tcpServerStart(ctx, conf, ch); err != nil {
 		panic(err)
 	}
 }

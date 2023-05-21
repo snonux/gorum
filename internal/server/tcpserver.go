@@ -1,4 +1,4 @@
-package internal
+package server
 
 import (
 	"bufio"
@@ -11,7 +11,7 @@ import (
 	"codeberg.org/snonux/gorum/internal/vote"
 )
 
-func startTcpServer(ctx context.Context, conf config.Config,
+func tcpServerStart(ctx context.Context, conf config.Config,
 	ch chan<- vote.Vote) error {
 
 	listener, err := net.Listen("tcp", conf.Address)

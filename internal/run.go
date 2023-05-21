@@ -3,7 +3,9 @@ package internal
 import (
 	"context"
 
+	"codeberg.org/snonux/gorum/internal/client"
 	"codeberg.org/snonux/gorum/internal/config"
+	"codeberg.org/snonux/gorum/internal/server"
 )
 
 func Run(ctx context.Context, configFile string) {
@@ -12,6 +14,6 @@ func Run(ctx context.Context, configFile string) {
 		panic(err)
 	}
 
-	go runClient(ctx, conf)
-	runServer(ctx, conf)
+	go client.Start(ctx, conf)
+	server.Start(ctx, conf)
 }
