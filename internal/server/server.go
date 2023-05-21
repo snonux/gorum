@@ -11,6 +11,21 @@ import (
 )
 
 func Start(ctx context.Context, conf config.Config) {
+	go func() {
+		for {
+			log.Println("Starting server")
+			start(ctx, conf)
+
+			select {
+			case <-time.After(time.Second):
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+}
+
+func start(ctx context.Context, conf config.Config) {
 	ch := make(chan vote.Vote)
 	quo := make(quorum.Quorum)
 
