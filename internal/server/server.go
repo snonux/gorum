@@ -14,7 +14,9 @@ func Start(ctx context.Context, conf config.Config) {
 	go func() {
 		for {
 			log.Println("Starting server")
-			start(ctx, conf)
+			if err := run(ctx, conf); err != nil {
+				log.Println(err)
+			}
 
 			select {
 			case <-time.After(time.Second):
@@ -25,7 +27,10 @@ func Start(ctx context.Context, conf config.Config) {
 	}()
 }
 
-func start(ctx context.Context, conf config.Config) {
+func run(ctx context.Context, conf config.Config) error {
+	serverCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
 	ch := make(chan vote.Vote)
 	quo := make(quorum.Quorum)
 
@@ -42,13 +47,11 @@ func start(ctx context.Context, conf config.Config) {
 				log.Printf("The current leader node is %s", winner)
 			case <-time.After(vote.Expiry):
 				quo.CleanExpired()
-			case <-ctx.Done():
+			case <-serverCtx.Done():
 				return
 			}
 		}
 	}()
 
-	if err := tcpServerStart(ctx, conf, ch); err != nil {
-		panic(err)
-	}
+	return tcpServerRun(serverCtx, conf, ch)
 }

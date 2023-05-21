@@ -11,7 +11,7 @@ import (
 	"codeberg.org/snonux/gorum/internal/vote"
 )
 
-func tcpServerStart(ctx context.Context, conf config.Config,
+func tcpServerRun(ctx context.Context, conf config.Config,
 	ch chan<- vote.Vote) error {
 
 	listener, err := net.Listen("tcp", conf.Address)
