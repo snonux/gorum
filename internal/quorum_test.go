@@ -5,26 +5,27 @@ import (
 	"time"
 
 	"codeberg.org/snonux/gorum/internal/config"
+	"codeberg.org/snonux/gorum/internal/vote"
 )
 
 func TestScore(t *testing.T) {
 	quorum := make(quorumMap)
 	conf := config.Config{Participants: []string{"foo:1234", "bar:4321", "baz:3444"}}
 
-	vote1 := newVote(conf, "foo:334234", "foo bar\n")
-	vote1.expiresAt = time.Now().Add(1 * time.Hour)
+	vote1 := vote.New(conf, "foo:334234", "foo bar\n")
+	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quorum.vote(vote1)
 
-	vote2 := newVote(conf, "bar:334234", "bar baz\n")
-	vote2.expiresAt = time.Now().Add(1 * time.Hour)
+	vote2 := vote.New(conf, "bar:334234", "bar baz\n")
+	vote2.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quorum.vote(vote2)
 
-	vote3_dup := newVote(conf, "bar:33234", "bar baz\n")
-	vote3_dup.expiresAt = time.Now().Add(1 * time.Hour)
+	vote3_dup := vote.New(conf, "bar:33234", "bar baz\n")
+	vote3_dup.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quorum.vote(vote3_dup)
 
-	vote4 := newVote(conf, "baz:334234", "foo bar baz\n")
-	vote4.expiresAt = time.Now().Add(1 * time.Hour)
+	vote4 := vote.New(conf, "baz:334234", "foo bar baz\n")
+	vote4.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quorum.vote(vote4)
 
 	scores := quorum.score(conf)
@@ -39,16 +40,16 @@ func TestScore(t *testing.T) {
 
 func TestTieScore(t *testing.T) {
 	addVotes := func(conf config.Config, quorum quorumMap) {
-		vote1 := newVote(conf, "foo:334234", "foo bar baz\n")
-		vote1.expiresAt = time.Now().Add(1 * time.Hour)
+		vote1 := vote.New(conf, "foo:334234", "foo bar baz\n")
+		vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
 		quorum.vote(vote1)
 
-		vote2 := newVote(conf, "bar:334234", "foo bar baz\n")
-		vote2.expiresAt = time.Now().Add(1 * time.Hour)
+		vote2 := vote.New(conf, "bar:334234", "foo bar baz\n")
+		vote2.ExpiresAt = time.Now().Add(1 * time.Hour)
 		quorum.vote(vote2)
 
-		vote3 := newVote(conf, "baz:334234", "foo bar baz\n")
-		vote3.expiresAt = time.Now().Add(1 * time.Hour)
+		vote3 := vote.New(conf, "baz:334234", "foo bar baz\n")
+		vote3.ExpiresAt = time.Now().Add(1 * time.Hour)
 		quorum.vote(vote3)
 	}
 
@@ -99,12 +100,12 @@ func TestCleanExpired(t *testing.T) {
 	quorum := make(quorumMap)
 	conf := config.Config{Participants: []string{"foo:1234", "bay:4321"}}
 
-	vote1 := newVote(conf, "foo:334234", " foo bar baz bay\n")
-	vote1.expiresAt = time.Now().Add(1 * time.Hour)
+	vote1 := vote.New(conf, "foo:334234", " foo bar baz bay\n")
+	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quorum.vote(vote1)
 
-	vote2 := newVote(conf, "bar:334234", " foo bar baz bay\n")
-	vote2.expiresAt = time.Now()
+	vote2 := vote.New(conf, "bar:334234", " foo bar baz bay\n")
+	vote2.ExpiresAt = time.Now()
 	quorum.vote(vote2)
 
 	if len(quorum) != 2 {

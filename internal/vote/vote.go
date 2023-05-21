@@ -1,4 +1,4 @@
-package internal
+package vote
 
 import (
 	"log"
@@ -9,15 +9,15 @@ import (
 	"codeberg.org/snonux/gorum/internal/utils"
 )
 
-const voteExpiry = 20 * time.Second
+const Expiry = 20 * time.Second
 
-type vote struct {
-	from      string
-	ids       []string
-	expiresAt time.Time
+type Vote struct {
+	From      string
+	IDs       []string
+	ExpiresAt time.Time
 }
 
-func newVote(conf config.Config, from, message string) vote {
+func New(conf config.Config, from, message string) Vote {
 	var ids []string
 	for _, id := range strings.Split(strings.TrimSpace(message), " ") {
 		if !conf.IsParticipant(id) {
@@ -27,10 +27,10 @@ func newVote(conf config.Config, from, message string) vote {
 		ids = append(ids, id)
 	}
 
-	return vote{utils.StripPort(from), ids, time.Now().Add(voteExpiry)}
+	return Vote{utils.StripPort(from), ids, time.Now().Add(Expiry)}
 }
 
-func (v vote) expired() bool {
+func (v Vote) Expired() bool {
 	now := time.Now()
-	return now.After(v.expiresAt) || now.Equal(v.expiresAt)
+	return now.After(v.ExpiresAt) || now.Equal(v.ExpiresAt)
 }
