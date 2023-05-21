@@ -28,7 +28,9 @@ func main() {
 	ctx, cancel := contextWithSignal()
 	defer cancel()
 
-	internal.Start(ctx, *configFile)
+	if err := internal.Run(ctx, *configFile); err != nil {
+		panic(err)
+	}
 
 	<-ctx.Done()
 	log.Println("Good bye!")

@@ -8,12 +8,13 @@ import (
 	"codeberg.org/snonux/gorum/internal/server"
 )
 
-func Start(ctx context.Context, configFile string) {
+func Run(ctx context.Context, configFile string) error {
 	conf, err := config.New(configFile)
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	client.Start(ctx, conf)
 	server.Start(ctx, conf)
+	return nil
 }

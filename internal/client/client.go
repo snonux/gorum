@@ -11,7 +11,7 @@ import (
 func Start(ctx context.Context, conf config.Config) {
 	go func() {
 		for {
-			log.Println("Client server")
+			log.Println("Starting client")
 			start(ctx, conf)
 
 			select {
