@@ -3,11 +3,13 @@ package internal
 import (
 	"testing"
 	"time"
+
+	"codeberg.org/snonux/gorum/internal/config"
 )
 
 func TestVote(t *testing.T) {
-	config := config{Participants: []string{"foo:1234", "bay:4321"}}
-	v := newVote(config, "earth:334234", " foo bar baz bay\n")
+	conf := config.Config{Participants: []string{"foo:1234", "bay:4321"}}
+	v := newVote(conf, "earth:334234", " foo bar baz bay\n")
 
 	if v.from != "earth" {
 		t.Errorf("Expected vote to come from earth but came from %s", v.from)
@@ -27,8 +29,8 @@ func TestVote(t *testing.T) {
 }
 
 func TestVoteExpiry(t *testing.T) {
-	config := config{Participants: []string{"foo:1234", "bay:4321"}}
-	v := newVote(config, "earth:334234", " foo bar baz bay\n")
+	conf := config.Config{Participants: []string{"foo:1234", "bay:4321"}}
+	v := newVote(conf, "earth:334234", " foo bar baz bay\n")
 
 	// Set expiry 1h into the future
 	v.expiresAt = time.Now().Add(1 * time.Hour)

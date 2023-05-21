@@ -3,29 +3,31 @@ package internal
 import (
 	"testing"
 	"time"
+
+	"codeberg.org/snonux/gorum/internal/config"
 )
 
 func TestScore(t *testing.T) {
 	quorum := make(quorumMap)
-	config := config{Participants: []string{"foo:1234", "bar:4321", "baz:3444"}}
+	conf := config.Config{Participants: []string{"foo:1234", "bar:4321", "baz:3444"}}
 
-	vote1 := newVote(config, "foo:334234", "foo bar\n")
+	vote1 := newVote(conf, "foo:334234", "foo bar\n")
 	vote1.expiresAt = time.Now().Add(1 * time.Hour)
 	quorum.vote(vote1)
 
-	vote2 := newVote(config, "bar:334234", "bar baz\n")
+	vote2 := newVote(conf, "bar:334234", "bar baz\n")
 	vote2.expiresAt = time.Now().Add(1 * time.Hour)
 	quorum.vote(vote2)
 
-	vote3_dup := newVote(config, "bar:33234", "bar baz\n")
+	vote3_dup := newVote(conf, "bar:33234", "bar baz\n")
 	vote3_dup.expiresAt = time.Now().Add(1 * time.Hour)
 	quorum.vote(vote3_dup)
 
-	vote4 := newVote(config, "baz:334234", "foo bar baz\n")
+	vote4 := newVote(conf, "baz:334234", "foo bar baz\n")
 	vote4.expiresAt = time.Now().Add(1 * time.Hour)
 	quorum.vote(vote4)
 
-	scores := quorum.score(config)
+	scores := quorum.score(conf)
 	if len(scores) != 3 {
 		t.Errorf("Expected scores to be of length 3: %v", scores)
 	}
@@ -36,16 +38,16 @@ func TestScore(t *testing.T) {
 }
 
 func TestTieScore(t *testing.T) {
-	addVotes := func(config config, quorum quorumMap) {
-		vote1 := newVote(config, "foo:334234", "foo bar baz\n")
+	addVotes := func(conf config.Config, quorum quorumMap) {
+		vote1 := newVote(conf, "foo:334234", "foo bar baz\n")
 		vote1.expiresAt = time.Now().Add(1 * time.Hour)
 		quorum.vote(vote1)
 
-		vote2 := newVote(config, "bar:334234", "foo bar baz\n")
+		vote2 := newVote(conf, "bar:334234", "foo bar baz\n")
 		vote2.expiresAt = time.Now().Add(1 * time.Hour)
 		quorum.vote(vote2)
 
-		vote3 := newVote(config, "baz:334234", "foo bar baz\n")
+		vote3 := newVote(conf, "baz:334234", "foo bar baz\n")
 		vote3.expiresAt = time.Now().Add(1 * time.Hour)
 		quorum.vote(vote3)
 	}
@@ -53,10 +55,10 @@ func TestTieScore(t *testing.T) {
 	t.Run("First tie score test", func(t *testing.T) {
 		quorum := make(quorumMap)
 		// If it is a tie, the first particpant (here: "foo") will win.
-		config := config{Participants: []string{"foo:1234", "bar:4321", "baz:3444"}}
+		conf := config.Config{Participants: []string{"foo:1234", "bar:4321", "baz:3444"}}
 
-		addVotes(config, quorum)
-		scores := quorum.score(config)
+		addVotes(conf, quorum)
+		scores := quorum.score(conf)
 
 		if len(scores) != 3 {
 			t.Errorf("Expected scores to be of length 3: %v", scores)
@@ -65,7 +67,7 @@ func TestTieScore(t *testing.T) {
 			t.Errorf("Expected score[0] to be {foo,3}: %v", scores[0])
 		}
 
-		winner, _ := quorum.winner(config)
+		winner, _ := quorum.winner(conf)
 		if winner != "foo" {
 			t.Errorf("Expected the winner to be foo but is: %s", winner)
 		}
@@ -74,10 +76,10 @@ func TestTieScore(t *testing.T) {
 	t.Run("Second tie score test", func(t *testing.T) {
 		quorum := make(quorumMap)
 		// If it is a tie, the first particpant (here: "bar") will win.
-		config := config{Participants: []string{"bar:1234", "foo:4321", "baz:3444"}}
+		conf := config.Config{Participants: []string{"bar:1234", "foo:4321", "baz:3444"}}
 
-		addVotes(config, quorum)
-		scores := quorum.score(config)
+		addVotes(conf, quorum)
+		scores := quorum.score(conf)
 
 		if len(scores) != 3 {
 			t.Errorf("Expected scores to be of length 3: %v", scores)
@@ -86,7 +88,7 @@ func TestTieScore(t *testing.T) {
 			t.Errorf("Expected score[0] to be {bar,3}: %v", scores[0])
 		}
 
-		winner, _ := quorum.winner(config)
+		winner, _ := quorum.winner(conf)
 		if winner != "bar" {
 			t.Errorf("Expected the winner to be bar but is: %s", winner)
 		}
@@ -95,13 +97,13 @@ func TestTieScore(t *testing.T) {
 
 func TestCleanExpired(t *testing.T) {
 	quorum := make(quorumMap)
-	config := config{Participants: []string{"foo:1234", "bay:4321"}}
+	conf := config.Config{Participants: []string{"foo:1234", "bay:4321"}}
 
-	vote1 := newVote(config, "foo:334234", " foo bar baz bay\n")
+	vote1 := newVote(conf, "foo:334234", " foo bar baz bay\n")
 	vote1.expiresAt = time.Now().Add(1 * time.Hour)
 	quorum.vote(vote1)
 
-	vote2 := newVote(config, "bar:334234", " foo bar baz bay\n")
+	vote2 := newVote(conf, "bar:334234", " foo bar baz bay\n")
 	vote2.expiresAt = time.Now()
 	quorum.vote(vote2)
 

@@ -6,16 +6,18 @@ import (
 	"fmt"
 	"log"
 	"net"
+
+	"codeberg.org/snonux/gorum/internal/config"
 )
 
-func startTcpServer(ctx context.Context, config config, ch chan<- vote) error {
-	listener, err := net.Listen("tcp", config.Address)
+func startTcpServer(ctx context.Context, conf config.Config, ch chan<- vote) error {
+	listener, err := net.Listen("tcp", conf.Address)
 	if err != nil {
 		return fmt.Errorf("Error starting TCP server: %s", err.Error())
 	}
 	defer listener.Close()
 
-	log.Printf("TCP server started on %s\n", config.Address)
+	log.Printf("TCP server started on %s\n", conf.Address)
 
 	for {
 		conn, err := listener.Accept()
@@ -24,18 +26,20 @@ func startTcpServer(ctx context.Context, config config, ch chan<- vote) error {
 			continue
 		}
 
-		if !config.isParticipantWithLookup(conn.RemoteAddr().String(), net.LookupIP) {
+		if !conf.IsParticipantWithLookup(conn.RemoteAddr().String(), net.LookupIP) {
 			log.Printf("Denying connection, peer not a participant: %v\n", conn.RemoteAddr().String())
 			conn.Close()
 			continue
 		}
 
 		log.Printf("Client connected: %s\n", conn.RemoteAddr().String())
-		go handleConnection(ctx, config, conn, ch)
+		go handleConnection(ctx, conf, conn, ch)
 	}
 }
 
-func handleConnection(ctx context.Context, config config, conn net.Conn, ch chan<- vote) {
+func handleConnection(ctx context.Context, conf config.Config,
+	conn net.Conn, ch chan<- vote) {
+
 	defer conn.Close()
 	remoteAddr := conn.RemoteAddr().String()
 
@@ -53,7 +57,7 @@ func handleConnection(ctx context.Context, config config, conn net.Conn, ch chan
 			}
 
 			log.Printf("Received message from %s: %s", remoteAddr, message)
-			ch <- newVote(config, remoteAddr, message)
+			ch <- newVote(conf, remoteAddr, message)
 
 			conn.Write([]byte(message))
 		}

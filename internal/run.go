@@ -2,13 +2,16 @@ package internal
 
 import (
 	"context"
+
+	"codeberg.org/snonux/gorum/internal/config"
 )
 
 func Run(ctx context.Context, configFile string) {
-	config, err := newConfig(configFile)
+	conf, err := config.New(configFile)
 	if err != nil {
 		panic(err)
 	}
 
-	runServer(ctx, config)
+	go runClient(ctx, conf)
+	runServer(ctx, conf)
 }
