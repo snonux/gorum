@@ -46,7 +46,7 @@ func run(ctx context.Context, conf config.Config) error {
 				}
 				log.Printf("The current leader node is %s", winner)
 			case <-time.After(vote.Expiry):
-				quo.CleanExpired()
+				quo.Expire()
 			case <-serverCtx.Done():
 				return
 			}

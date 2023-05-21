@@ -57,7 +57,7 @@ func (q Quorum) Score(conf config.Config) (scores []Score) {
 	return
 }
 
-func (q Quorum) CleanExpired() {
+func (q Quorum) Expire() {
 	var expired []string
 
 	for from, vote := range q {

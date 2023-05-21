@@ -96,7 +96,7 @@ func TestTieScore(t *testing.T) {
 	})
 }
 
-func TestCleanExpired(t *testing.T) {
+func TestExpire(t *testing.T) {
 	quo := make(Quorum)
 	conf := config.Config{Participants: []string{"foo:1234", "bay:4321"}}
 
@@ -112,7 +112,7 @@ func TestCleanExpired(t *testing.T) {
 		t.Errorf("Expected to have two votes before expiry: %v", quo)
 	}
 
-	quo.CleanExpired()
+	quo.Expire()
 	if len(quo) != 1 {
 		t.Errorf("Expected to have only one vote after expiry: %v", quo)
 	}
