@@ -6,26 +6,27 @@ import (
 	"time"
 
 	"codeberg.org/snonux/gorum/internal/config"
+	"codeberg.org/snonux/gorum/internal/quorum"
 	"codeberg.org/snonux/gorum/internal/vote"
 )
 
 func runServer(ctx context.Context, conf config.Config) {
 	ch := make(chan vote.Vote)
-	quorum := make(quorumMap)
+	quo := make(quorum.Quorum)
 
 	go func() {
 		for {
 			select {
 			case vote := <-ch:
-				quorum.vote(vote)
-				winner, err := quorum.winner(conf)
+				quo.Vote(vote)
+				winner, err := quo.Winner(conf)
 				if err != nil {
 					log.Println(err.Error())
 					continue
 				}
 				log.Printf("The current leader node is %s", winner)
 			case <-time.After(vote.Expiry):
-				quorum.cleanExpired()
+				quo.CleanExpired()
 			case <-ctx.Done():
 				return
 			}

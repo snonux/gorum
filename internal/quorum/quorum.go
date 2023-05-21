@@ -1,4 +1,4 @@
-package internal
+package quorum
 
 import (
 	"fmt"
@@ -9,27 +9,27 @@ import (
 	"codeberg.org/snonux/gorum/internal/vote"
 )
 
-type quorumMap map[string]vote.Vote
+type Quorum map[string]vote.Vote
 
-type score struct {
-	id    string
-	score int
+type Score struct {
+	ID    string
+	Value int
 }
 
-func (q quorumMap) vote(v vote.Vote) {
+func (q Quorum) Vote(v vote.Vote) {
 	log.Printf("Adding vote %v", v)
 	q[v.From] = v
 }
 
-func (q quorumMap) winner(conf config.Config) (string, error) {
-	scores := q.score(conf)
+func (q Quorum) Winner(conf config.Config) (string, error) {
+	scores := q.Score(conf)
 	if len(scores) == 0 {
 		return "", fmt.Errorf("unable to find a winner, empty score list")
 	}
-	return scores[0].id, nil
+	return scores[0].ID, nil
 }
 
-func (q quorumMap) score(conf config.Config) (scores []score) {
+func (q Quorum) Score(conf config.Config) (scores []Score) {
 	scoreMap := make(map[string]int)
 
 	for _, vote := range q {
@@ -40,24 +40,24 @@ func (q quorumMap) score(conf config.Config) (scores []score) {
 	}
 
 	for id, score_ := range scoreMap {
-		scores = append(scores, score{id, score_})
+		scores = append(scores, Score{id, score_})
 	}
 
 	sort.Slice(scores, func(i, j int) bool {
-		if scores[i].score != scores[j].score {
-			return scores[i].score > scores[j].score
+		if scores[i].Value != scores[j].Value {
+			return scores[i].Value > scores[j].Value
 		}
 
 		// Score tie, use participant number.
-		i_, _ := conf.ParticipantNumber(scores[i].id)
-		j_, _ := conf.ParticipantNumber(scores[j].id)
+		i_, _ := conf.ParticipantNumber(scores[i].ID)
+		j_, _ := conf.ParticipantNumber(scores[j].ID)
 		return i_ < j_
 	})
 
 	return
 }
 
-func (q quorumMap) cleanExpired() {
+func (q Quorum) CleanExpired() {
 	var expired []string
 
 	for from, vote := range q {
