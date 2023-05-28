@@ -14,19 +14,19 @@ func TestScore(t *testing.T) {
 
 	vote1 := vote.New(conf, "foo:334234", "foo bar\n")
 	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
-	quo.Vote(vote1)
+	quo.vote(vote1)
 
 	vote2 := vote.New(conf, "bar:334234", "bar baz\n")
 	vote2.ExpiresAt = time.Now().Add(1 * time.Hour)
-	quo.Vote(vote2)
+	quo.vote(vote2)
 
 	vote3_dup := vote.New(conf, "bar:33234", "bar baz\n")
 	vote3_dup.ExpiresAt = time.Now().Add(1 * time.Hour)
-	quo.Vote(vote3_dup)
+	quo.vote(vote3_dup)
 
 	vote4 := vote.New(conf, "baz:334234", "foo bar baz\n")
 	vote4.ExpiresAt = time.Now().Add(1 * time.Hour)
-	quo.Vote(vote4)
+	quo.vote(vote4)
 
 	scores := quo.score()
 	if len(scores) != 3 {
@@ -42,15 +42,15 @@ func TestTieScore(t *testing.T) {
 	addVotes := func(conf config.Config, quo Quorum) {
 		vote1 := vote.New(conf, "foo:334234", "foo bar baz\n")
 		vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
-		quo.Vote(vote1)
+		quo.vote(vote1)
 
 		vote2 := vote.New(conf, "bar:334234", "foo bar baz\n")
 		vote2.ExpiresAt = time.Now().Add(1 * time.Hour)
-		quo.Vote(vote2)
+		quo.vote(vote2)
 
 		vote3 := vote.New(conf, "baz:334234", "foo bar baz\n")
 		vote3.ExpiresAt = time.Now().Add(1 * time.Hour)
-		quo.Vote(vote3)
+		quo.vote(vote3)
 	}
 
 	t.Run("First tie score test", func(t *testing.T) {
@@ -102,17 +102,17 @@ func TestExpire(t *testing.T) {
 
 	vote1 := vote.New(conf, "foo:334234", " foo bar baz bay\n")
 	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
-	quo.Vote(vote1)
+	quo.vote(vote1)
 
 	vote2 := vote.New(conf, "bar:334234", " foo bar baz bay\n")
 	vote2.ExpiresAt = time.Now()
-	quo.Vote(vote2)
+	quo.vote(vote2)
 
 	if len(quo.votes) != 2 {
 		t.Errorf("Expected to have two votes before expiry: %v", quo)
 	}
 
-	quo.DeleteExpiredVotes()
+	quo.deleteExpiredVotes()
 	if len(quo.votes) != 1 {
 		t.Errorf("Expected to have only one vote after expiry: %v", quo)
 	}
