@@ -91,6 +91,9 @@ func (quo Quorum) score() (scores []Score) {
 	scoreMap := make(map[string]int)
 
 	for _, vote := range quo.votes {
+		if vote.Expired() {
+			continue
+		}
 		for _, id := range vote.IDs {
 			score, _ := scoreMap[id]
 			scoreMap[id] = score + 1
