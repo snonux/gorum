@@ -5,6 +5,7 @@ import (
 
 	"codeberg.org/snonux/gorum/internal/client"
 	"codeberg.org/snonux/gorum/internal/config"
+	"codeberg.org/snonux/gorum/internal/quorum"
 	"codeberg.org/snonux/gorum/internal/server"
 )
 
@@ -14,7 +15,11 @@ func Run(ctx context.Context, configFile string) error {
 		return err
 	}
 
-	client.Start(ctx, conf)
-	server.Start(ctx, conf)
+	quo := quorum.New(conf)
+	winnerCh := quo.Start(ctx)
+
+	server.Start(ctx, conf, quo)
+	client.Start(ctx, conf, winnerCh)
+
 	return nil
 }

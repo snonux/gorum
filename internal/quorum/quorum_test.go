@@ -9,8 +9,8 @@ import (
 )
 
 func TestScore(t *testing.T) {
-	quo := make(Quorum)
 	conf := config.Config{Participants: []string{"foo:1234", "bar:4321", "baz:3444"}}
+	quo := New(conf)
 
 	vote1 := vote.New(conf, "foo:334234", "foo bar\n")
 	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
@@ -28,7 +28,7 @@ func TestScore(t *testing.T) {
 	vote4.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quo.Vote(vote4)
 
-	scores := quo.Score(conf)
+	scores := quo.score(conf)
 	if len(scores) != 3 {
 		t.Errorf("Expected scores to be of length 3: %v", scores)
 	}
@@ -54,12 +54,12 @@ func TestTieScore(t *testing.T) {
 	}
 
 	t.Run("First tie score test", func(t *testing.T) {
-		quo := make(Quorum)
+		quo := New()
 		// If it is a tie, the first particpant (here: "foo") will win.
 		conf := config.Config{Participants: []string{"foo:1234", "bar:4321", "baz:3444"}}
 
 		addVotes(conf, quo)
-		scores := quo.Score(conf)
+		scores := quo.score(conf)
 
 		if len(scores) != 3 {
 			t.Errorf("Expected scores to be of length 3: %v", scores)
@@ -68,19 +68,19 @@ func TestTieScore(t *testing.T) {
 			t.Errorf("Expected score[0] to be {foo,3}: %v", scores[0])
 		}
 
-		winner, _ := quo.Winner(conf)
+		winner, _ := quo.winner(conf)
 		if winner != "foo" {
 			t.Errorf("Expected the winner to be foo but is: %s", winner)
 		}
 	})
 
 	t.Run("Second tie score test", func(t *testing.T) {
-		quo := make(Quorum)
+		quo := New()
 		// If it is a tie, the first particpant (here: "bar") will win.
 		conf := config.Config{Participants: []string{"bar:1234", "foo:4321", "baz:3444"}}
 
 		addVotes(conf, quo)
-		scores := quo.Score(conf)
+		scores := quo.score(conf)
 
 		if len(scores) != 3 {
 			t.Errorf("Expected scores to be of length 3: %v", scores)
@@ -89,7 +89,7 @@ func TestTieScore(t *testing.T) {
 			t.Errorf("Expected score[0] to be {bar,3}: %v", scores[0])
 		}
 
-		winner, _ := quo.Winner(conf)
+		winner, _ := quo.winner(conf)
 		if winner != "bar" {
 			t.Errorf("Expected the winner to be bar but is: %s", winner)
 		}
@@ -97,7 +97,7 @@ func TestTieScore(t *testing.T) {
 }
 
 func TestExpire(t *testing.T) {
-	quo := make(Quorum)
+	quo := New()
 	conf := config.Config{Participants: []string{"foo:1234", "bay:4321"}}
 
 	vote1 := vote.New(conf, "foo:334234", " foo bar baz bay\n")
@@ -108,12 +108,12 @@ func TestExpire(t *testing.T) {
 	vote2.ExpiresAt = time.Now()
 	quo.Vote(vote2)
 
-	if len(quo) != 2 {
+	if len(quo.votes) != 2 {
 		t.Errorf("Expected to have two votes before expiry: %v", quo)
 	}
 
 	quo.Expire()
-	if len(quo) != 1 {
+	if len(quo.votes) != 1 {
 		t.Errorf("Expected to have only one vote after expiry: %v", quo)
 	}
 }
