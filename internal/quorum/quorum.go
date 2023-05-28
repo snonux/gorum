@@ -38,7 +38,6 @@ func (quo Quorum) Start(ctx context.Context) chan string {
 		for {
 			select {
 			case <-time.After(vote.Expiry):
-				quo.deleteExpiredVotes()
 				winner, err := quo.winner()
 				if err != nil {
 					log.Println(err)
@@ -106,7 +105,7 @@ func (quo Quorum) score() (scores []Score) {
 	return
 }
 
-func (quo Quorum) deleteExpiredVotes() {
+func (quo Quorum) DeleteExpiredVotes() {
 	var expired []string
 
 	for from, vote := range quo.votes {

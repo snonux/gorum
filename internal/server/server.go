@@ -38,6 +38,8 @@ func run(ctx context.Context, conf config.Config, quo quorum.Quorum) error {
 			select {
 			case vote := <-ch:
 				quo.Vote(vote)
+			case <-time.After(vote.Expiry):
+				quo.DeleteExpiredVotes()
 			case <-serverCtx.Done():
 				return
 			}

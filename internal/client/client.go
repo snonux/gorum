@@ -12,9 +12,10 @@ func Start(ctx context.Context, conf config.Config, winnerCh <-chan string) {
 	go func() {
 		for {
 			log.Println("Starting client")
-			start(ctx, conf, winnerCh)
+			run(ctx, conf, winnerCh)
 
 			select {
+			// Wait a second before restarting the clien
 			case <-time.After(time.Second):
 			case <-ctx.Done():
 				return
@@ -23,7 +24,7 @@ func Start(ctx context.Context, conf config.Config, winnerCh <-chan string) {
 	}()
 }
 
-func start(ctx context.Context, conf config.Config, winnerCh <-chan string) {
+func run(ctx context.Context, conf config.Config, winnerCh <-chan string) {
 	fanOut := make([]chan string, len(conf.Participants))
 
 	for i := 0; i < len(fanOut); i++ {
