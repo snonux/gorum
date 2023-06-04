@@ -25,6 +25,7 @@ func Start(ctx context.Context, conf config.Config, liveNodesCh <-chan []string)
 		for {
 			select {
 			case liveNodes := <-liveNodesCh:
+				log.Printf("Notifying live nodes %v to all partner nodes", liveNodes)
 				for _, ch := range fanOut {
 					select {
 					case <-ch:

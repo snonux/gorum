@@ -60,7 +60,7 @@ func handleConnection(ctx context.Context, conf config.Config,
 			}
 
 			log.Printf("Received message from %s: %s", remoteAddr, message)
-			ch <- vote.New(conf, remoteAddr, message)
+			ch <- vote.New(conf, message)
 
 			conn.Write([]byte(message))
 		}

@@ -6,28 +6,32 @@ import (
 	"time"
 
 	"codeberg.org/snonux/gorum/internal/config"
-	"codeberg.org/snonux/gorum/internal/utils"
 )
 
 const Expiry = 20 * time.Second
 
 type Vote struct {
-	From      string
+	FromID    string
 	IDs       []string
 	ExpiresAt time.Time
 }
 
-func New(conf config.Config, from, message string) Vote {
+func New(conf config.Config, message string) Vote {
+	var fromID string
 	var ids []string
 	for _, id := range strings.Split(strings.TrimSpace(message), " ") {
 		if !conf.IsNode(id) {
 			log.Printf("%s is not a node, excluding from the vote", id)
 			continue
 		}
+		if fromID == "" {
+			fromID = id
+			continue
+		}
 		ids = append(ids, id)
 	}
 
-	return Vote{utils.StripPort(from), ids, time.Now().Add(Expiry)}
+	return Vote{fromID, ids, time.Now().Add(Expiry)}
 }
 
 func (v Vote) Expired() bool {

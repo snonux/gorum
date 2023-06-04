@@ -41,6 +41,7 @@ func (quo Quorum) Start(ctx context.Context) <-chan []string {
 				liveNodesCh <- quo.deleteExpiredVotes()
 			case vote := <-quo.voteCh:
 				quo.vote(vote)
+				quo.score()
 				liveNodesCh <- quo.deleteExpiredVotes()
 			case <-ctx.Done():
 				return
@@ -58,7 +59,7 @@ func (quo Quorum) Vote(v vote.Vote) {
 
 func (quo Quorum) vote(v vote.Vote) {
 	log.Printf("Adding vote %v", v)
-	quo.votes[v.From] = v
+	quo.votes[v.FromID] = v
 }
 
 func (quo Quorum) score() (scores []Score) {

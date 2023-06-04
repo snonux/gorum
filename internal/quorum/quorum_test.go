@@ -12,19 +12,19 @@ func TestScore(t *testing.T) {
 	conf := config.Config{Nodes: []string{"foo:1234", "bar:4321", "baz:3444"}}
 	quo := New(conf)
 
-	vote1 := vote.New(conf, "foo:334234", "foo bar\n")
+	vote1 := vote.New(conf, "foo foo bar\n")
 	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quo.vote(vote1)
 
-	vote2 := vote.New(conf, "bar:334234", "bar baz\n")
+	vote2 := vote.New(conf, "bar bar baz\n")
 	vote2.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quo.vote(vote2)
 
-	vote3_dup := vote.New(conf, "bar:33234", "bar baz\n")
+	vote3_dup := vote.New(conf, "bar bar baz\n")
 	vote3_dup.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quo.vote(vote3_dup)
 
-	vote4 := vote.New(conf, "baz:334234", "foo bar baz\n")
+	vote4 := vote.New(conf, "baz foo bar baz\n")
 	vote4.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quo.vote(vote4)
 
@@ -40,15 +40,15 @@ func TestScore(t *testing.T) {
 
 func TestTieScore(t *testing.T) {
 	addVotes := func(conf config.Config, quo Quorum) {
-		vote1 := vote.New(conf, "foo:334234", "foo bar baz\n")
+		vote1 := vote.New(conf, "foo foo bar baz\n")
 		vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
 		quo.vote(vote1)
 
-		vote2 := vote.New(conf, "bar:334234", "foo bar baz\n")
+		vote2 := vote.New(conf, "bar foo bar baz\n")
 		vote2.ExpiresAt = time.Now().Add(1 * time.Hour)
 		quo.vote(vote2)
 
-		vote3 := vote.New(conf, "baz:334234", "foo bar baz\n")
+		vote3 := vote.New(conf, "baz foo bar baz\n")
 		vote3.ExpiresAt = time.Now().Add(1 * time.Hour)
 		quo.vote(vote3)
 	}
@@ -100,11 +100,11 @@ func TestExpire(t *testing.T) {
 	conf := config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
 	quo := New(conf)
 
-	vote1 := vote.New(conf, "foo:334234", " foo bar baz bay\n")
+	vote1 := vote.New(conf, " foo bar baz bay\n")
 	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quo.vote(vote1)
 
-	vote2 := vote.New(conf, "bar:334234", " foo bar baz bay\n")
+	vote2 := vote.New(conf, " bay foo bar baz\n")
 	vote2.ExpiresAt = time.Now()
 	quo.vote(vote2)
 
