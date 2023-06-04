@@ -125,3 +125,26 @@ func TestExpire(t *testing.T) {
 		t.Errorf("Expected 'foo' to be the live node, but got : %v", liveNodes[0])
 	}
 }
+
+func TestLiveNodes(t *testing.T) {
+	conf := config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
+	quo := New(conf)
+
+	vote1 := vote.New(conf, " foo bar baz bay\n")
+	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
+	quo.vote(vote1)
+
+	vote2 := vote.New(conf, " bay foo bar baz\n")
+	vote2.ExpiresAt = time.Now().Add(1 * time.Hour)
+	quo.vote(vote2)
+
+	liveNodes, changed := quo.liveNodes()
+	if !changed {
+		t.Errorf("Expected live node list to be changed: %v", liveNodes)
+	}
+
+	liveNodes, changed = quo.liveNodes()
+	if changed {
+		t.Errorf("Expected live node list not to be changed: %v", liveNodes)
+	}
+}

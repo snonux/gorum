@@ -11,9 +11,10 @@ import (
 )
 
 type Quorum struct {
-	conf   config.Config
-	votes  map[string]vote.Vote
-	voteCh chan vote.Vote
+	conf          config.Config
+	votes         map[string]vote.Vote
+	voteCh        chan vote.Vote
+	prevLiveNodes []string
 }
 
 type Score struct {
@@ -38,11 +39,15 @@ func (quo Quorum) Start(ctx context.Context) <-chan []string {
 		for {
 			select {
 			case <-time.After(vote.Expiry):
-				liveNodesCh <- quo.deleteExpiredVotes()
+				if liveNodes, changed := quo.liveNodes(); changed {
+					liveNodesCh <- liveNodes
+				}
 			case vote := <-quo.voteCh:
 				quo.vote(vote)
+				if liveNodes, changed := quo.liveNodes(); changed {
+					liveNodesCh <- liveNodes
+				}
 				quo.score()
-				liveNodesCh <- quo.deleteExpiredVotes()
 			case <-ctx.Done():
 				return
 			}
@@ -92,6 +97,26 @@ func (quo Quorum) score() (scores []Score) {
 
 	log.Println("Scores are ", scores)
 	return
+}
+
+func (quo *Quorum) liveNodes() ([]string, bool) {
+	newLiveNodes := quo.deleteExpiredVotes()
+	defer func() { quo.prevLiveNodes = newLiveNodes }()
+
+	if len(newLiveNodes) != len(quo.prevLiveNodes) {
+		return newLiveNodes, true
+	}
+
+	for _, x := range newLiveNodes {
+		for _, y := range quo.prevLiveNodes {
+			if x == y {
+				continue
+			}
+			return newLiveNodes, false
+		}
+	}
+
+	return newLiveNodes, true
 }
 
 func (quo Quorum) deleteExpiredVotes() (liveNodes []string) {
