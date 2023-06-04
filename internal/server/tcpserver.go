@@ -29,8 +29,8 @@ func tcpServerRun(ctx context.Context, conf config.Config,
 			continue
 		}
 
-		if !conf.IsParticipantWithLookup(conn.RemoteAddr().String(), net.LookupIP) {
-			log.Printf("Denying connection, peer not a participant: %v\n", conn.RemoteAddr().String())
+		if !conf.IsNodeWithLookup(conn.RemoteAddr().String(), net.LookupIP) {
+			log.Printf("Denying connection, peer not a node: %v\n", conn.RemoteAddr().String())
 			conn.Close()
 			continue
 		}

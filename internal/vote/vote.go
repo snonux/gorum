@@ -20,8 +20,8 @@ type Vote struct {
 func New(conf config.Config, from, message string) Vote {
 	var ids []string
 	for _, id := range strings.Split(strings.TrimSpace(message), " ") {
-		if !conf.IsParticipant(id) {
-			log.Printf("%s is not a participant, excluding from the vote", id)
+		if !conf.IsNode(id) {
+			log.Printf("%s is not a node, excluding from the vote", id)
 			continue
 		}
 		ids = append(ids, id)

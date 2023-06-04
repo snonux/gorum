@@ -12,9 +12,9 @@ import (
 )
 
 type Config struct {
-	StateDir     string
-	Address      string
-	Participants []string
+	StateDir string
+	Address  string
+	Nodes    []string
 }
 
 func New(configFile string) (Config, error) {
@@ -39,21 +39,21 @@ func New(configFile string) (Config, error) {
 	return c, nil
 }
 
-func (c Config) ParticipantNumber(participant string) (int, error) {
-	for i, participant_ := range c.Participants {
-		if participant == utils.StripPort(participant_) {
+func (c Config) NodeNumber(node string) (int, error) {
+	for i, node_ := range c.Nodes {
+		if node == utils.StripPort(node_) {
 			return i, nil
 		}
 	}
 
-	return 0, fmt.Errorf("participant %s not found", participant)
+	return 0, fmt.Errorf("node %s not found", node)
 }
 
-func (c Config) IsParticipant(remoteAddr string) bool {
+func (c Config) IsNode(remoteAddr string) bool {
 	remoteAddr = utils.StripPort(remoteAddr)
 
-	for _, participant := range c.Participants {
-		if remoteAddr == utils.StripPort(participant) {
+	for _, node := range c.Nodes {
+		if remoteAddr == utils.StripPort(node) {
 			return true
 		}
 	}
@@ -61,11 +61,11 @@ func (c Config) IsParticipant(remoteAddr string) bool {
 	return false
 }
 
-func (c Config) IsParticipantWithLookup(remoteAddr string, lookupIP func(string) ([]net.IP, error)) bool {
+func (c Config) IsNodeWithLookup(remoteAddr string, lookupIP func(string) ([]net.IP, error)) bool {
 	remoteAddr = utils.StripPort(remoteAddr)
 
-	for _, participant := range c.Participants {
-		ips, err := lookupIP(utils.StripPort(participant))
+	for _, node := range c.Nodes {
+		ips, err := lookupIP(utils.StripPort(node))
 		if err != nil {
 			log.Println(err)
 			continue

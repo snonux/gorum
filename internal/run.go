@@ -16,10 +16,9 @@ func Run(ctx context.Context, configFile string) error {
 	}
 
 	quo := quorum.New(conf)
-	winnerCh := quo.Start(ctx)
-
+	liveNodesCh := quo.Start(ctx)
 	server.Start(ctx, conf, quo)
-	client.Start(ctx, conf, winnerCh)
+	client.Start(ctx, conf, liveNodesCh)
 
 	return nil
 }

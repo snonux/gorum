@@ -8,7 +8,7 @@ import (
 )
 
 func TestVote(t *testing.T) {
-	conf := config.Config{Participants: []string{"foo:1234", "bay:4321"}}
+	conf := config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
 	v := New(conf, "earth:334234", " foo bar baz bay\n")
 
 	if v.From != "earth" {
@@ -29,7 +29,7 @@ func TestVote(t *testing.T) {
 }
 
 func TestVoteExpiry(t *testing.T) {
-	conf := config.Config{Participants: []string{"foo:1234", "bay:4321"}}
+	conf := config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
 	v := New(conf, "earth:334234", " foo bar baz bay\n")
 
 	// Set expiry 1h into the future

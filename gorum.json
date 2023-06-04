@@ -1,7 +1,7 @@
 {
   "StateDir": "./",
   "Address": "earth:1234",
-  "Participants": [
+  "Nodes": [
     "earth:1234",
     "earth:2341",
     "earth:3412"
