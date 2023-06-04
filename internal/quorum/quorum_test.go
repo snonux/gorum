@@ -138,13 +138,11 @@ func TestLiveNodes(t *testing.T) {
 	vote2.ExpiresAt = time.Now().Add(1 * time.Hour)
 	quo.vote(vote2)
 
-	liveNodes, changed := quo.liveNodes()
-	if !changed {
+	if liveNodes, changed := quo.liveNodes(); !changed {
 		t.Errorf("Expected live node list to be changed: %v", liveNodes)
 	}
 
-	liveNodes, changed = quo.liveNodes()
-	if changed {
+	if liveNodes, changed := quo.liveNodes(); changed {
 		t.Errorf("Expected live node list not to be changed: %v", liveNodes)
 	}
 }
