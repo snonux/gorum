@@ -142,7 +142,9 @@ func TestLiveNodes(t *testing.T) {
 		t.Errorf("Expected live node list to be changed: %v", liveNodes)
 	}
 
+	t.Log(quo.prevLiveNodes)
 	if liveNodes, changed := quo.liveNodes(); changed {
+		t.Log(quo.prevLiveNodes)
 		t.Errorf("Expected live node list not to be changed: %v", liveNodes)
 	}
 }

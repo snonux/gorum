@@ -40,6 +40,7 @@ func (quo Quorum) Start(ctx context.Context) <-chan []string {
 			select {
 			case <-time.After(vote.Expiry):
 				if liveNodes, changed := quo.liveNodes(); changed {
+					quo.score()
 					liveNodesCh <- liveNodes
 				}
 			case vote := <-quo.voteCh:
@@ -108,15 +109,19 @@ func (quo *Quorum) liveNodes() ([]string, bool) {
 	}
 
 	for _, x := range newLiveNodes {
+		var found bool
 		for _, y := range quo.prevLiveNodes {
 			if x == y {
-				continue
+				found = true
+				break
 			}
-			return newLiveNodes, false
+		}
+		if !found {
+			return newLiveNodes, true
 		}
 	}
 
-	return newLiveNodes, true
+	return newLiveNodes, false
 }
 
 func (quo Quorum) deleteExpiredVotes() (liveNodes []string) {
