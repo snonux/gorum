@@ -8,12 +8,11 @@ import (
 	"net"
 
 	"codeberg.org/snonux/gorum/internal/config"
-	"codeberg.org/snonux/gorum/internal/vote"
 )
 
-func tcpServerRun(ctx context.Context, conf config.Config,
-	ch chan<- vote.Vote) error {
+type handlerCb func(message string) string
 
+func tcpServerRun(ctx context.Context, conf config.Config, cb handlerCb) error {
 	listener, err := net.Listen("tcp", conf.Address)
 	if err != nil {
 		return fmt.Errorf("Error starting TCP server: %s", err.Error())
@@ -36,13 +35,11 @@ func tcpServerRun(ctx context.Context, conf config.Config,
 		}
 
 		log.Printf("Client connected: %s\n", conn.RemoteAddr().String())
-		go handleConnection(ctx, conf, conn, ch)
+		go handleConnection(ctx, conn, cb)
 	}
 }
 
-func handleConnection(ctx context.Context, conf config.Config,
-	conn net.Conn, ch chan<- vote.Vote) {
-
+func handleConnection(ctx context.Context, conn net.Conn, cb handlerCb) {
 	defer conn.Close()
 
 	var (
@@ -63,9 +60,8 @@ func handleConnection(ctx context.Context, conf config.Config,
 			}
 
 			log.Printf("Received message from %s: %s", remoteAddr, message)
-			ch <- vote.New(conf, message)
-
-			conn.Write([]byte(message))
+			response := cb(message)
+			conn.Write([]byte(response))
 		}
 	}
 }

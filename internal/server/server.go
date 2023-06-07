@@ -44,5 +44,8 @@ func run(ctx context.Context, conf config.Config, quo quorum.Quorum) error {
 		}
 	}()
 
-	return tcpServerRun(serverCtx, conf, ch)
+	return tcpServerRun(serverCtx, conf, func(message string) string {
+		ch <- vote.New(conf, message)
+		return "ok"
+	})
 }
