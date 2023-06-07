@@ -8,8 +8,10 @@ import (
 )
 
 func TestVote(t *testing.T) {
-	conf := config.Config{Nodes: []string{"earth:1234", "foo:1234", "bay:4321"}}
-	v := New(conf, "earth foo bar baz bay\n")
+	var (
+		conf = config.Config{Nodes: []string{"earth:1234", "foo:1234", "bay:4321"}}
+		v    = New(conf, "earth foo bar baz bay\n")
+	)
 
 	if v.FromID != "earth" {
 		t.Errorf("Expected vote to come from earth but came from %s", v.FromID)
@@ -29,8 +31,10 @@ func TestVote(t *testing.T) {
 }
 
 func TestVoteExpiry(t *testing.T) {
-	conf := config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
-	v := New(conf, "earth foo bar baz bay\n")
+	var (
+		conf = config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
+		v    = New(conf, "earth foo bar baz bay\n")
+	)
 
 	// Set expiry 1h into the future
 	v.ExpiresAt = time.Now().Add(1 * time.Hour)

@@ -9,8 +9,10 @@ import (
 )
 
 func TestScore(t *testing.T) {
-	conf := config.Config{Nodes: []string{"foo:1234", "bar:4321", "baz:3444"}}
-	quo := New(conf)
+	var (
+		conf = config.Config{Nodes: []string{"foo:1234", "bar:4321", "baz:3444"}}
+		quo  = New(conf)
+	)
 
 	vote1 := vote.New(conf, "foo foo bar\n")
 	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
@@ -55,8 +57,10 @@ func TestTieScore(t *testing.T) {
 
 	t.Run("First tie score test", func(t *testing.T) {
 		// If it is a tie, the first particpant (here: "foo") will win.
-		conf := config.Config{Nodes: []string{"foo:1234", "bar:4321", "baz:3444"}}
-		quo := New(conf)
+		var (
+			conf = config.Config{Nodes: []string{"foo:1234", "bar:4321", "baz:3444"}}
+			quo  = New(conf)
+		)
 
 		addVotes(conf, quo)
 		scores := quo.score()
@@ -76,8 +80,10 @@ func TestTieScore(t *testing.T) {
 
 	t.Run("Second tie score test", func(t *testing.T) {
 		// If it is a tie, the first particpant (here: "bar") will win.
-		conf := config.Config{Nodes: []string{"bar:1234", "foo:4321", "baz:3444"}}
-		quo := New(conf)
+		var (
+			conf = config.Config{Nodes: []string{"bar:1234", "foo:4321", "baz:3444"}}
+			quo  = New(conf)
+		)
 
 		addVotes(conf, quo)
 		scores := quo.score()
@@ -97,8 +103,10 @@ func TestTieScore(t *testing.T) {
 }
 
 func TestExpire(t *testing.T) {
-	conf := config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
-	quo := New(conf)
+	var (
+		conf = config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
+		quo  = New(conf)
+	)
 
 	vote1 := vote.New(conf, " foo bar baz bay\n")
 	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
@@ -127,8 +135,10 @@ func TestExpire(t *testing.T) {
 }
 
 func TestLiveNodes(t *testing.T) {
-	conf := config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
-	quo := New(conf)
+	var (
+		conf = config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
+		quo  = New(conf)
+	)
 
 	vote1 := vote.New(conf, " foo bar baz bay\n")
 	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)

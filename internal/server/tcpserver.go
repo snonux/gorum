@@ -44,9 +44,12 @@ func handleConnection(ctx context.Context, conf config.Config,
 	conn net.Conn, ch chan<- vote.Vote) {
 
 	defer conn.Close()
-	remoteAddr := conn.RemoteAddr().String()
 
-	reader := bufio.NewReader(conn)
+	var (
+		remoteAddr = conn.RemoteAddr().String()
+		reader     = bufio.NewReader(conn)
+	)
+
 	for {
 		select {
 		case <-ctx.Done():

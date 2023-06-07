@@ -12,9 +12,10 @@ import (
 
 type Quorum struct {
 	conf          config.Config
-	votes         map[string]vote.Vote
-	voteCh        chan vote.Vote
 	prevLiveNodes []string
+
+	voteCh chan vote.Vote
+	votes  map[string]vote.Vote
 }
 
 type Score struct {
