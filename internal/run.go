@@ -20,5 +20,6 @@ func Run(ctx context.Context, configFile string) error {
 	server.Start(ctx, conf, quo)
 	client.Start(ctx, conf, liveNodesCh)
 
+	<-ctx.Done()
 	return nil
 }

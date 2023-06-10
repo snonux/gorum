@@ -10,12 +10,14 @@ import (
 	"codeberg.org/snonux/gorum/internal/vote"
 )
 
+const packageStr = "Server"
+
 func Start(ctx context.Context, conf config.Config, quo quorum.Quorum) {
 	go func() {
 		for {
-			log.Println("Starting server")
-			if err := run(ctx, conf, quo); err != nil {
-				log.Println(err)
+			log.Println(packageStr, "starting")
+			if err := runServer(ctx, conf, quo); err != nil {
+				log.Println(packageStr, err)
 			}
 
 			select {
@@ -27,7 +29,7 @@ func Start(ctx context.Context, conf config.Config, quo quorum.Quorum) {
 	}()
 }
 
-func run(ctx context.Context, conf config.Config, quo quorum.Quorum) error {
+func runServer(ctx context.Context, conf config.Config, quo quorum.Quorum) error {
 	serverCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
@@ -46,6 +48,6 @@ func run(ctx context.Context, conf config.Config, quo quorum.Quorum) error {
 
 	return tcpServerRun(serverCtx, conf, func(message string) string {
 		ch <- vote.New(conf, message)
-		return "ok"
+		return "ok - I received your message, dear client"
 	})
 }
