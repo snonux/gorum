@@ -24,7 +24,7 @@ func New(conf config.Config, message string) Vote {
 
 	for _, id := range strings.Split(strings.TrimSpace(message), " ") {
 		if !conf.IsNode(id) {
-			log.Printf("%s is not a node, excluding from the vote", id)
+			log.Println("vote: is not a node, excluding from the vote", id)
 			continue
 		}
 		if fromID == "" {

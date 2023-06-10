@@ -67,7 +67,7 @@ func (c Config) IsNodeWithLookup(remoteAddr string, lookupIP func(string) ([]net
 	for _, node := range c.Nodes {
 		ips, err := lookupIP(utils.StripPort(node))
 		if err != nil {
-			log.Println(err)
+			log.Println("config:", err)
 			continue
 		}
 

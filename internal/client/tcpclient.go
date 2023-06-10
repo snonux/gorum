@@ -23,7 +23,7 @@ func tcpClientRun(ctx context.Context, node string, ch <-chan []string) error {
 		}
 
 		message := strings.Join(votes, " ")
-		log.Println(packageStr, "sending", message, "to node", node)
+		log.Println("tcpclient: sending", message, "to node", node)
 		_, err = conn.Write([]byte(message))
 		if err != nil {
 			return err
@@ -34,6 +34,6 @@ func tcpClientRun(ctx context.Context, node string, ch <-chan []string) error {
 			return err
 		}
 
-		log.Println(packageStr, "received", string(response), "from node", node)
+		log.Println("tcpclient: received", string(response), "from node", node)
 	}
 }

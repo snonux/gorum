@@ -10,14 +10,12 @@ import (
 	"codeberg.org/snonux/gorum/internal/vote"
 )
 
-const packageStr = "Server"
-
 func Start(ctx context.Context, conf config.Config, quo quorum.Quorum) {
 	go func() {
 		for {
-			log.Println(packageStr, "starting")
+			log.Println("server: starting")
 			if err := runServer(ctx, conf, quo); err != nil {
-				log.Println(packageStr, err)
+				log.Println("server:", err)
 			}
 
 			select {

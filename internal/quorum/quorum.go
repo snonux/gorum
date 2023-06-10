@@ -60,12 +60,12 @@ func (quo Quorum) Start(ctx context.Context) <-chan []string {
 }
 
 func (quo Quorum) Vote(v vote.Vote) {
-	log.Printf("Queing vote %v", v)
+	log.Printf("quorum: queing vote %v", v)
 	quo.voteCh <- v
 }
 
 func (quo Quorum) vote(v vote.Vote) {
-	log.Printf("Adding vote %v", v)
+	log.Printf("quorum: adding vote %v", v)
 	quo.votes[v.FromID] = v
 }
 
@@ -97,7 +97,7 @@ func (quo Quorum) score() (scores []Score) {
 		return i_ < j_
 	})
 
-	log.Println("Scores are ", scores)
+	log.Println("quorum: scores are ", scores)
 	return
 }
 

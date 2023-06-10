@@ -6,6 +6,6 @@ import (
 
 func TestStripPort(t *testing.T) {
 	if "localhost" != StripPort("localhost:1234") {
-		t.Errorf("Unable to split port from \"localhost:1234\"")
+		t.Errorf("unable to split port from \"localhost:1234\"")
 	}
 }

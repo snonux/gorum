@@ -33,7 +33,7 @@ func main() {
 	}
 
 	<-ctx.Done()
-	log.Println("Good bye!")
+	log.Println("good bye!")
 }
 
 func contextWithSignal() (context.Context, context.CancelFunc) {
