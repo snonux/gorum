@@ -42,13 +42,13 @@ func (quo Quorum) Start(ctx context.Context) <-chan vote.Vote {
 		for {
 			select {
 			case <-time.After(vote.Expiry):
-				if newVote, changed := quo.makeVote(); changed {
+				if newVote, changed := quo.makeMyVote(); changed {
 					quo.score()
 					ch <- newVote
 				}
 			case vote := <-quo.voteCh:
 				quo.vote(vote)
-				if newVote, changed := quo.makeVote(); changed {
+				if newVote, changed := quo.makeMyVote(); changed {
 					ch <- newVote
 				}
 				quo.score()
@@ -103,14 +103,19 @@ func (quo Quorum) score() (scores []Score) {
 	return
 }
 
-func (quo *Quorum) makeVote() (vote.Vote, bool) {
+func (quo *Quorum) makeMyVote() (vote.Vote, bool) {
 	newVote, err := quo.pruneVotes()
 	if err != nil {
 		log.Println("quorum:", err)
-		return newVote, false
+		return quo.myVote, false
 	}
-	defer func() { quo.myVote = newVote }()
-	return newVote, !quo.myVote.Equal(newVote)
+
+	if quo.myVote.Equal(newVote) {
+		return quo.myVote, false
+	}
+
+	quo.myVote = newVote
+	return quo.myVote, true
 }
 
 func (quo Quorum) pruneVotes() (vote.Vote, error) {

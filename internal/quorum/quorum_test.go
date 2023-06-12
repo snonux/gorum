@@ -8,26 +8,32 @@ import (
 	"codeberg.org/snonux/gorum/internal/vote"
 )
 
+var inOneHour = time.Now().Add(1 * time.Hour)
+
 func TestScore(t *testing.T) {
 	var (
 		conf = config.Config{Nodes: []string{"foo:1234", "bar:4321", "baz:3444"}}
 		quo  = New(conf)
 	)
 
-	vote1 := vote.New(conf, "foo foo bar\n")
-	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
+	vote1, _ := vote.New([]string{"foo", "bar"})
+	vote1.FromID = "foo"
+	vote1.ExpiresAt = inOneHour
 	quo.vote(vote1)
 
-	vote2 := vote.New(conf, "bar bar baz\n")
-	vote2.ExpiresAt = time.Now().Add(1 * time.Hour)
+	vote2, _ := vote.New([]string{"bar", "baz"})
+	vote2.FromID = "bar"
+	vote2.ExpiresAt = inOneHour
 	quo.vote(vote2)
 
-	vote3_dup := vote.New(conf, "bar bar baz\n")
-	vote3_dup.ExpiresAt = time.Now().Add(1 * time.Hour)
+	vote3_dup, _ := vote.New([]string{"bar", "baz"})
+	vote3_dup.FromID = "bar"
+	vote3_dup.ExpiresAt = inOneHour
 	quo.vote(vote3_dup)
 
-	vote4 := vote.New(conf, "baz foo bar baz\n")
-	vote4.ExpiresAt = time.Now().Add(1 * time.Hour)
+	vote4, _ := vote.New([]string{"foo", "bar", "baz"})
+	vote4.FromID = "baz"
+	vote4.ExpiresAt = inOneHour
 	quo.vote(vote4)
 
 	scores := quo.score()
@@ -41,17 +47,20 @@ func TestScore(t *testing.T) {
 }
 
 func TestTieScore(t *testing.T) {
-	addVotes := func(conf config.Config, quo Quorum) {
-		vote1 := vote.New(conf, "foo foo bar baz\n")
-		vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
+	addVotes := func(quo Quorum) {
+		vote1, _ := vote.New([]string{"foo", "bar", "baz"})
+		vote1.FromID = "foo"
+		vote1.ExpiresAt = inOneHour
 		quo.vote(vote1)
 
-		vote2 := vote.New(conf, "bar foo bar baz\n")
-		vote2.ExpiresAt = time.Now().Add(1 * time.Hour)
+		vote2, _ := vote.New([]string{"foo", "bar", "baz"})
+		vote2.FromID = "bar"
+		vote2.ExpiresAt = inOneHour
 		quo.vote(vote2)
 
-		vote3 := vote.New(conf, "baz foo bar baz\n")
-		vote3.ExpiresAt = time.Now().Add(1 * time.Hour)
+		vote3, _ := vote.New([]string{"foo", "bar", "baz"})
+		vote3.FromID = "baz"
+		vote3.ExpiresAt = inOneHour
 		quo.vote(vote3)
 	}
 
@@ -62,7 +71,7 @@ func TestTieScore(t *testing.T) {
 			quo  = New(conf)
 		)
 
-		addVotes(conf, quo)
+		addVotes(quo)
 		scores := quo.score()
 
 		if len(scores) != 3 {
@@ -85,7 +94,7 @@ func TestTieScore(t *testing.T) {
 			quo  = New(conf)
 		)
 
-		addVotes(conf, quo)
+		addVotes(quo)
 		scores := quo.score()
 
 		if len(scores) != 3 {
@@ -104,15 +113,17 @@ func TestTieScore(t *testing.T) {
 
 func TestExpire(t *testing.T) {
 	var (
-		conf = config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
+		conf = config.Config{Nodes: []string{"foo:1234", "bar:4321", "bay:2212"}}
 		quo  = New(conf)
 	)
 
-	vote1 := vote.New(conf, " foo bar baz bay\n")
-	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
+	vote1, _ := vote.New([]string{"bar", "baz", "bay"})
+	vote1.FromID = "foo"
+	vote1.ExpiresAt = inOneHour
 	quo.vote(vote1)
 
-	vote2 := vote.New(conf, " bay foo bar baz\n")
+	vote2, _ := vote.New([]string{"foo", "bar", "baz"})
+	vote2.FromID = "bar"
 	vote2.ExpiresAt = time.Now()
 	quo.vote(vote2)
 
@@ -120,17 +131,17 @@ func TestExpire(t *testing.T) {
 		t.Errorf("Expected to have two votes before expiry: %v", quo)
 	}
 
-	liveNodes := quo.pruneVotes()
+	newVote, _ := quo.pruneVotes()
 	if len(quo.votes) != 1 {
 		t.Errorf("Expected to have one vote after expiry: %v", quo)
 	}
 
-	if len(liveNodes) != 1 {
+	if len(newVote.IDs) != 1 {
 		t.Errorf("Expected to have one live node after expiry: %v", quo)
 	}
 
-	if liveNodes[0] != "foo" {
-		t.Errorf("Expected 'foo' to be the live node, but got : %v", liveNodes[0])
+	if newVote.IDs[0] != "foo" {
+		t.Errorf("Expected 'foo' to be the live node, but got : %v", newVote.IDs[0])
 	}
 }
 
@@ -140,21 +151,19 @@ func TestLiveNodes(t *testing.T) {
 		quo  = New(conf)
 	)
 
-	vote1 := vote.New(conf, " foo bar baz bay\n")
-	vote1.ExpiresAt = time.Now().Add(1 * time.Hour)
+	vote1, _ := vote.New([]string{"bar", "baz", "bay"})
+	vote1.ExpiresAt = inOneHour
 	quo.vote(vote1)
 
-	vote2 := vote.New(conf, " bay foo bar baz\n")
-	vote2.ExpiresAt = time.Now().Add(1 * time.Hour)
+	vote2, _ := vote.New([]string{"foo", "bar", "baz"})
+	vote2.ExpiresAt = inOneHour
 	quo.vote(vote2)
 
-	if liveNodes, changed := quo.liveNodes(); !changed {
-		t.Errorf("Expected live node list to be changed: %v", liveNodes)
+	if newVote, changed := quo.makeMyVote(); !changed {
+		t.Errorf("Expected live node list to be changed: %v", newVote)
 	}
 
-	t.Log(quo.prevLiveNodes)
-	if liveNodes, changed := quo.liveNodes(); changed {
-		t.Log(quo.prevLiveNodes)
-		t.Errorf("Expected live node list not to be changed: %v", liveNodes)
+	if newVote, changed := quo.makeMyVote(); changed {
+		t.Errorf("Expected live node list not to be changed: %v", newVote)
 	}
 }

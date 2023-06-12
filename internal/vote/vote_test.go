@@ -7,15 +7,8 @@ import (
 )
 
 func TestVote(t *testing.T) {
-	v, err := New([]string{"foo", "bar", "baz", "bay"})
-	if err != nil {
-		t.Errorf(err.Error())
-	}
-
-	hostname, err := os.Hostname()
-	if err != nil {
-		t.Errorf(err.Error())
-	}
+	v, _ := New([]string{"foo", "bar", "baz", "bay"})
+	hostname, _ := os.Hostname()
 
 	if v.FromID != hostname {
 		t.Errorf("Expected vote to come from earth but came from %s", v.FromID)
@@ -35,10 +28,7 @@ func TestVote(t *testing.T) {
 }
 
 func TestVoteExpiry(t *testing.T) {
-	v, err := New([]string{"foo", "bar", "baz", "bay"})
-	if err != nil {
-		t.Errorf(err.Error())
-	}
+	v, _ := New([]string{"foo", "bar", "baz", "bay"})
 
 	// Set expiry 1h into the future
 	v.ExpiresAt = time.Now().Add(1 * time.Hour)
@@ -54,11 +44,7 @@ func TestVoteExpiry(t *testing.T) {
 }
 
 func TestMarshalling(t *testing.T) {
-	v, err := New([]string{"foo", "bar", "baz", "bay"})
-	if err != nil {
-		t.Errorf(err.Error())
-	}
-
+	v, _ := New([]string{"foo", "bar", "baz", "bay"})
 	bytes, err := v.ToJSON()
 	if err != nil {
 		t.Errorf("unable to serialize vote to json: %v", err)

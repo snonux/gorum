@@ -29,7 +29,7 @@ func main() {
 	defer cancel()
 
 	if err := internal.Run(ctx, *configFile); err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 
 	<-ctx.Done()
