@@ -120,7 +120,7 @@ func TestExpire(t *testing.T) {
 		t.Errorf("Expected to have two votes before expiry: %v", quo)
 	}
 
-	liveNodes := quo.deleteExpiredVotes()
+	liveNodes := quo.pruneVotes()
 	if len(quo.votes) != 1 {
 		t.Errorf("Expected to have one vote after expiry: %v", quo)
 	}

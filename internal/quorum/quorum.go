@@ -11,9 +11,11 @@ import (
 )
 
 type Quorum struct {
-	conf          config.Config
-	prevLiveNodes []string
+	conf config.Config
+	// My own vote, sending to the partners
+	myVote vote.Vote
 
+	// From partners received votes
 	voteCh chan vote.Vote
 	votes  map[string]vote.Vote
 }
@@ -31,23 +33,23 @@ func New(conf config.Config) Quorum {
 	}
 }
 
-func (quo Quorum) Start(ctx context.Context) <-chan []string {
-	liveNodesCh := make(chan []string)
+func (quo Quorum) Start(ctx context.Context) <-chan vote.Vote {
+	ch := make(chan vote.Vote)
 
 	go func() {
-		defer close(liveNodesCh)
+		defer close(ch)
 
 		for {
 			select {
 			case <-time.After(vote.Expiry):
-				if liveNodes, changed := quo.liveNodes(); changed {
+				if newVote, changed := quo.makeVote(); changed {
 					quo.score()
-					liveNodesCh <- liveNodes
+					ch <- newVote
 				}
 			case vote := <-quo.voteCh:
 				quo.vote(vote)
-				if liveNodes, changed := quo.liveNodes(); changed {
-					liveNodesCh <- liveNodes
+				if newVote, changed := quo.makeVote(); changed {
+					ch <- newVote
 				}
 				quo.score()
 			case <-ctx.Done():
@@ -56,7 +58,7 @@ func (quo Quorum) Start(ctx context.Context) <-chan []string {
 		}
 	}()
 
-	return liveNodesCh
+	return ch
 }
 
 func (quo Quorum) Vote(v vote.Vote) {
@@ -101,44 +103,31 @@ func (quo Quorum) score() (scores []Score) {
 	return
 }
 
-func (quo *Quorum) liveNodes() ([]string, bool) {
-	newLiveNodes := quo.deleteExpiredVotes()
-	defer func() { quo.prevLiveNodes = newLiveNodes }()
-
-	if len(newLiveNodes) != len(quo.prevLiveNodes) {
-		return newLiveNodes, true
+func (quo *Quorum) makeVote() (vote.Vote, bool) {
+	newVote, err := quo.pruneVotes()
+	if err != nil {
+		log.Println("quorum:", err)
+		return newVote, false
 	}
-
-	for _, x := range newLiveNodes {
-		var found bool
-		for _, y := range quo.prevLiveNodes {
-			if x == y {
-				found = true
-				break
-			}
-		}
-		if !found {
-			return newLiveNodes, true
-		}
-	}
-
-	return newLiveNodes, false
+	defer func() { quo.myVote = newVote }()
+	return newVote, !quo.myVote.Equal(newVote)
 }
 
-func (quo Quorum) deleteExpiredVotes() (liveNodes []string) {
+func (quo Quorum) pruneVotes() (vote.Vote, error) {
 	var expired []string
+	var live []string
 
 	for fromNode, vote := range quo.votes {
 		if vote.Expired() {
 			expired = append(expired, fromNode)
 			continue
 		}
-		liveNodes = append(liveNodes, fromNode)
+		live = append(live, fromNode)
 	}
 
 	for _, e := range expired {
 		delete(quo.votes, e)
 	}
 
-	return
+	return vote.New(live)
 }
