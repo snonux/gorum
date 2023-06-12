@@ -45,7 +45,12 @@ func runServer(ctx context.Context, conf config.Config, quo quorum.Quorum) error
 	}()
 
 	return tcpServerRun(serverCtx, conf, func(message string) string {
-		ch <- vote.New(conf, message)
-		return "ok - I received your message, dear client"
+		v, err := vote.NewFromJSON(message)
+		if err != nil {
+			return err.Error()
+		}
+
+		ch <- v
+		return "I received your message, dear client"
 	})
 }

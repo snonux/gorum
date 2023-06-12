@@ -6,11 +6,12 @@ import (
 	"time"
 
 	"codeberg.org/snonux/gorum/internal/config"
+	"codeberg.org/snonux/gorum/internal/vote"
 )
 
-func Start(ctx context.Context, conf config.Config, liveNodesCh <-chan []string) {
+func Start(ctx context.Context, conf config.Config, myVoteCh <-chan vote.Vote) {
 	log.Println("client: starting")
-	fanOut := make([]chan []string, len(conf.Nodes))
+	fanOut := make([]chan vote.Vote, len(conf.Nodes))
 
 	for i, node := range conf.Nodes {
 		fanOut[i] = startConnection(ctx, node)
@@ -25,8 +26,8 @@ func Start(ctx context.Context, conf config.Config, liveNodesCh <-chan []string)
 
 		for {
 			select {
-			case liveNodes := <-liveNodesCh:
-				log.Printf("client: notifying live nodes %v to all partner nodes", liveNodes)
+			case myVote := <-myVoteCh:
+				log.Printf("client: notifying live nodes %v to all partner nodes", myVote)
 				for _, ch := range fanOut {
 					// First, clear previous element of the channel, if any
 					select {
@@ -34,7 +35,7 @@ func Start(ctx context.Context, conf config.Config, liveNodesCh <-chan []string)
 					default:
 					}
 					// Now, update channel with the new live nodes.
-					ch <- liveNodes
+					ch <- myVote
 				}
 			case <-ctx.Done():
 				return
@@ -43,8 +44,8 @@ func Start(ctx context.Context, conf config.Config, liveNodesCh <-chan []string)
 	}()
 }
 
-func startConnection(ctx context.Context, node string) chan []string {
-	ch := make(chan []string, 1)
+func startConnection(ctx context.Context, node string) chan vote.Vote {
+	ch := make(chan vote.Vote, 1)
 
 	go func() {
 		for {

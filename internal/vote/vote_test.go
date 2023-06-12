@@ -45,12 +45,12 @@ func TestVoteExpiry(t *testing.T) {
 
 func TestMarshalling(t *testing.T) {
 	v, _ := New([]string{"foo", "bar", "baz", "bay"})
-	bytes, err := v.ToJSON()
+	jsonStr, err := v.ToJSON()
 	if err != nil {
 		t.Errorf("unable to serialize vote to json: %v", err)
 	}
 
-	v2, err := NewFromJSON(bytes)
+	v2, err := NewFromJSON(jsonStr)
 	if err != nil {
 		t.Errorf("unable to deserialize json to vote: %v", err)
 	}
