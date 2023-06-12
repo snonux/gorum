@@ -42,14 +42,12 @@ func (quo Quorum) Start(ctx context.Context) <-chan vote.Vote {
 		for {
 			select {
 			case <-time.After(vote.Expiry):
-				if newVote, changed := quo.makeMyVote(); changed {
-					quo.score()
-					ch <- newVote
-				}
-			case vote := <-quo.voteCh:
-				quo.vote(vote)
-				if newVote, changed := quo.makeMyVote(); changed {
-					ch <- newVote
+				myVote, _ := quo.makeMyVote()
+				ch <- myVote
+			case v := <-quo.voteCh:
+				quo.vote(v)
+				if myVote, changed := quo.makeMyVote(); changed {
+					ch <- myVote
 				}
 				quo.score()
 			case <-ctx.Done():

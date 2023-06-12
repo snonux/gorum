@@ -4,6 +4,9 @@ tasks:
   build:
     cmds:
       - go build -o gorum cmd/gorum/main.go
+  race:
+    cmds:
+      - go build -race -o gorum cmd/gorum/main.go
   test:
     cmds:
       - go clean -testcache

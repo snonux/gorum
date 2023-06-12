@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-const Expiry = 20 * time.Second
+const Expiry = 10 * time.Second
 
 type Vote struct {
 	FromID    string
