@@ -48,3 +48,24 @@ func TestVoteExpiry(t *testing.T) {
 		t.Errorf("Expected vote to be expired")
 	}
 }
+
+func TestMarshalling(t *testing.T) {
+	var (
+		conf = config.Config{Nodes: []string{"foo:1234", "bay:4321"}}
+		v    = New(conf, "earth foo bar baz bay\n")
+	)
+
+	bytes, err := v.ToJSON()
+	if err != nil {
+		t.Errorf("unable to serialize vote to json: %v", err)
+	}
+
+	v2, err := NewFromJSON(bytes)
+	if err != nil {
+		t.Errorf("unable to deserialize json to vote: %v", err)
+	}
+
+	if !v.equals(v2) {
+		t.Errorf("serialized %v and deserialized %v votes differ", v, v2)
+	}
+}
