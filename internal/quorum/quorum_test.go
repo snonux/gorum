@@ -11,6 +11,7 @@ import (
 var inOneHour = time.Now().Add(1 * time.Hour)
 
 func TestScore(t *testing.T) {
+	t.Parallel()
 	var (
 		conf = config.Config{Nodes: []string{"foo:1234", "bar:4321", "baz:3444"}}
 		quo  = New(conf)

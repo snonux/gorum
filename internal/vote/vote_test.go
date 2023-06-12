@@ -7,6 +7,7 @@ import (
 )
 
 func TestVote(t *testing.T) {
+	t.Parallel()
 	v, _ := New([]string{"foo", "bar", "baz", "bay"})
 	hostname, _ := os.Hostname()
 
@@ -28,6 +29,7 @@ func TestVote(t *testing.T) {
 }
 
 func TestVoteExpiry(t *testing.T) {
+	t.Parallel()
 	v, _ := New([]string{"foo", "bar", "baz", "bay"})
 
 	// Set expiry 1h into the future
@@ -44,6 +46,7 @@ func TestVoteExpiry(t *testing.T) {
 }
 
 func TestMarshalling(t *testing.T) {
+	t.Parallel()
 	v, _ := New([]string{"foo", "bar", "baz", "bay"})
 	jsonStr, err := v.ToJSON()
 	if err != nil {
