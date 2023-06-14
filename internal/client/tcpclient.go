@@ -29,7 +29,9 @@ func tcpClientRun(ctx context.Context, node string, ch <-chan vote.Vote) error {
 		}
 
 		log.Println("tcpclient: sending", message, "to node", node)
-		_, err = conn.Write([]byte(message))
+
+		bytes := []byte(fmt.Sprintf("%s\n", message))
+		_, err = conn.Write(bytes)
 		if err != nil {
 			return err
 		}
