@@ -19,7 +19,7 @@ func tcpServerRun(ctx context.Context, conf config.Config, cb handlerCb) error {
 	}
 	defer listener.Close()
 
-	log.Println("server: lisetning on", conf.Address)
+	log.Println("server: listening on", conf.Address)
 
 	for {
 		conn, err := listener.Accept()

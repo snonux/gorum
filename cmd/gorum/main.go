@@ -16,6 +16,7 @@ const versionStr = "v0.0.0"
 
 func main() {
 	configFile := flag.String("cfg", "/etc/gorum.json", "The config file")
+	loopIntervalS := flag.Int64("loopIntervalOverride", 0, "Overriding the loop interval, if > 0")
 	version := flag.Bool("version", false, "Display version")
 	flag.Parse()
 
@@ -28,7 +29,7 @@ func main() {
 	ctx, cancel := contextWithSignal()
 	defer cancel()
 
-	if err := internal.Run(ctx, *configFile); err != nil {
+	if err := internal.Run(ctx, *configFile, *loopIntervalS); err != nil {
 		log.Fatal(err)
 	}
 

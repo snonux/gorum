@@ -9,10 +9,13 @@ import (
 	"codeberg.org/snonux/gorum/internal/server"
 )
 
-func Run(ctx context.Context, configFile string) error {
+func Run(ctx context.Context, configFile string, loopIntervalS int64) error {
 	conf, err := config.New(configFile)
 	if err != nil {
 		return err
+	}
+	if loopIntervalS > 0 {
+		conf.LoopIntervalS = loopIntervalS
 	}
 
 	quo := quorum.New(conf)

@@ -12,9 +12,10 @@ import (
 )
 
 type Config struct {
-	StateDir string
-	Address  string
-	Nodes    []string
+	StateDir      string
+	Address       string
+	Nodes         []string
+	LoopIntervalS int64 `json:"LoopIntervalS,omitempty"`
 }
 
 func New(configFile string) (Config, error) {
@@ -35,6 +36,12 @@ func New(configFile string) (Config, error) {
 	if err != nil {
 		return c, err
 	}
+
+	if c.LoopIntervalS == 0 {
+		c.LoopIntervalS = 10
+	}
+
+	log.Println("config: using loop interval of", c.LoopIntervalS)
 
 	return c, nil
 }
