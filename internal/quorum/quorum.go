@@ -140,5 +140,5 @@ func (quo Quorum) pruneVotes() (vote.Vote, error) {
 		delete(quo.votes, e)
 	}
 
-	return vote.New(live)
+	return vote.New(quo.conf, live)
 }

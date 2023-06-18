@@ -15,7 +15,9 @@ type Config struct {
 	StateDir      string
 	Address       string
 	Nodes         []string
-	LoopIntervalS int64 `json:"LoopIntervalS,omitempty"`
+	LoopIntervalS int64  `json:"LoopIntervalS,omitempty"`
+	MyID          string `json:"MyID,omitempty"`
+	RelaxedMode   bool   `json:"RelaxedMode,omitempty"`
 }
 
 func New(configFile string) (Config, error) {
@@ -41,7 +43,13 @@ func New(configFile string) (Config, error) {
 		c.LoopIntervalS = 10
 	}
 
-	log.Println("config: using loop interval of", c.LoopIntervalS)
+	if c.MyID == "" {
+		hostname, err := os.Hostname()
+		if err != nil {
+			return c, err
+		}
+		c.MyID = hostname
+	}
 
 	return c, nil
 }

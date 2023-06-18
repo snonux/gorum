@@ -1,18 +1,23 @@
 package vote
 
 import (
-	"os"
 	"testing"
 	"time"
+
+	"codeberg.org/snonux/gorum/internal/config"
 )
 
 func TestVote(t *testing.T) {
 	t.Parallel()
-	v, _ := New([]string{"foo", "bar", "baz", "bay"})
-	hostname, _ := os.Hostname()
 
-	if v.FromID != hostname {
-		t.Errorf("Expected vote to come from earth but came from %s", v.FromID)
+	conf := config.Config{
+		MyID: "foo.zone",
+	}
+
+	v, _ := New(conf, []string{"foo", "bar", "baz", "bay"})
+
+	if v.FromID != "foo.zone" {
+		t.Errorf("Expected vote to come from foo.zone but came from %s", v.FromID)
 	}
 
 	if len(v.IDs) != 4 {
@@ -30,7 +35,12 @@ func TestVote(t *testing.T) {
 
 func TestVoteExpiry(t *testing.T) {
 	t.Parallel()
-	v, _ := New([]string{"foo", "bar", "baz", "bay"})
+
+	conf := config.Config{
+		MyID: "foo.zone",
+	}
+
+	v, _ := New(conf, []string{"foo", "bar", "baz", "bay"})
 
 	// Set expiry 1h into the future
 	v.ExpiresAt = time.Now().Add(1 * time.Hour)
@@ -47,7 +57,12 @@ func TestVoteExpiry(t *testing.T) {
 
 func TestMarshalling(t *testing.T) {
 	t.Parallel()
-	v, _ := New([]string{"foo", "bar", "baz", "bay"})
+
+	conf := config.Config{
+		MyID: "foo.zone",
+	}
+
+	v, _ := New(conf, []string{"foo", "bar", "baz", "bay"})
 	jsonStr, err := v.ToJSON()
 	if err != nil {
 		t.Errorf("unable to serialize vote to json: %v", err)

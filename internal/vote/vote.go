@@ -2,8 +2,9 @@ package vote
 
 import (
 	"encoding/json"
-	"os"
 	"time"
+
+	"codeberg.org/snonux/gorum/internal/config"
 )
 
 const Expiry = 11 * time.Second
@@ -14,15 +15,12 @@ type Vote struct {
 	ExpiresAt time.Time `json:"-"`
 }
 
-func New(ids []string) (Vote, error) {
+func New(conf config.Config, ids []string) (Vote, error) {
 	var v Vote
-	hostname, err := os.Hostname()
-	if err != nil {
-		return v, err
-	}
 
-	v.FromID = hostname
+	v.FromID = conf.MyID
 	v.IDs = ids
+
 	return v, nil
 }
 
