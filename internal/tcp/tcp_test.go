@@ -4,30 +4,30 @@ import (
 	"testing"
 )
 
-type readTest struct {
+type readWriteTest struct {
 	sizeWritten  *bool
 	sizeRead     *bool
 	sizeBytes    []byte
 	messageBytes []byte
 }
 
-func (rt readTest) Write(b []byte) (n int, err error) {
-	if !*rt.sizeWritten {
-		copy(rt.sizeBytes, b)
-		*rt.sizeWritten = true
+func (rwt readWriteTest) Write(b []byte) (n int, err error) {
+	if !*rwt.sizeWritten {
+		copy(rwt.sizeBytes, b)
+		*rwt.sizeWritten = true
 	} else {
-		copy(rt.messageBytes, b)
+		copy(rwt.messageBytes, b)
 	}
 
 	return len(b), nil
 }
 
-func (rt readTest) Read(b []byte) (n int, err error) {
-	if !*rt.sizeRead {
-		copy(b, rt.sizeBytes)
-		*rt.sizeRead = true
+func (rwt readWriteTest) Read(b []byte) (n int, err error) {
+	if !*rwt.sizeRead {
+		copy(b, rwt.sizeBytes)
+		*rwt.sizeRead = true
 	} else {
-		copy(b, rt.messageBytes)
+		copy(b, rwt.messageBytes)
 	}
 	return len(b), nil
 }
@@ -40,18 +40,18 @@ func TestReadWrite(t *testing.T) {
 	var sizeWritten bool
 	var sizeRead bool
 
-	rt := readTest{
+	rwt := readWriteTest{
 		sizeWritten:  &sizeWritten,
 		sizeRead:     &sizeRead,
 		sizeBytes:    make([]byte, 8),
 		messageBytes: make([]byte, len([]byte(message))),
 	}
 
-	if err := WriteStr(rt, message); err != nil {
+	if err := WriteStr(rwt, message); err != nil {
 		t.Errorf(err.Error())
 	}
 
-	response, err := ReadStr(rt)
+	response, err := ReadStr(rwt)
 	if err != nil {
 		t.Errorf(err.Error())
 	}
