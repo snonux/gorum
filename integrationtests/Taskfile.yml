@@ -1,0 +1,12 @@
+version: '3'
+
+tasks:
+  earth:
+    cmds:
+      - ../gorum -cfg gorum-earth.json
+  mars:
+    cmds:
+      - ../gorum -cfg gorum-mars.json
+  uranus:
+    cmds:
+      - ../gorum -cfg gorum-uranus.json

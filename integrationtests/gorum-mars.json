@@ -1,0 +1,11 @@
+{
+  "StateDir": "./",
+  "MyID": "mars",
+  "RelaxedMode": true,
+  "Address": ":2341",
+  "Nodes": [
+    "localhost:1234",
+    "localhost:2341",
+    "localhost:3412"
+  ]
+}
