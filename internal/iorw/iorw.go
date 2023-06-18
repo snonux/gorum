@@ -1,19 +1,11 @@
-package tcp
+package iorw
 
 import (
 	"encoding/binary"
 	"io"
 )
 
-type Writer interface {
-	Write(b []byte) (n int, err error)
-}
-
-type Reader interface {
-	Read(b []byte) (n int, err error)
-}
-
-func WriteStr(w Writer, message string) error {
+func WriteStr(w io.Writer, message string) error {
 	messageBytes := []byte(message)
 	sizeBytes := make([]byte, 8)
 	binary.BigEndian.PutUint64(sizeBytes, uint64(len(messageBytes)))
@@ -28,7 +20,7 @@ func WriteStr(w Writer, message string) error {
 	return nil
 }
 
-func ReadStr(r Reader) (string, error) {
+func ReadStr(r io.Reader) (string, error) {
 	sizeBytes := make([]byte, 8)
 	if _, err := io.ReadFull(r, sizeBytes); err != nil {
 		return "", err

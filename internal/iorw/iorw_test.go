@@ -1,4 +1,4 @@
-package tcp
+package iorw
 
 import (
 	"testing"
@@ -35,10 +35,11 @@ func (rwt readWriteTest) Read(b []byte) (n int, err error) {
 func TestReadWrite(t *testing.T) {
 	t.Parallel()
 
-	message := "Hello world!"
-
-	var sizeWritten bool
-	var sizeRead bool
+	var (
+		message     = "Hello world!"
+		sizeWritten = false
+		sizeRead    = false
+	)
 
 	rwt := readWriteTest{
 		sizeWritten:  &sizeWritten,

@@ -5,7 +5,7 @@ tasks:
     cmds:
       - go build -o gorum cmd/gorum/main.go
   dev:
-    deps: ["vet", "lint"]
+    deps: ["vet", "lint", "test"]
     cmds:
       - go build -race -o gorum cmd/gorum/main.go
   test:
