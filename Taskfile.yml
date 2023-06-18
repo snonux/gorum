@@ -4,10 +4,21 @@ tasks:
   build:
     cmds:
       - go build -o gorum cmd/gorum/main.go
-  race:
+  dev:
+    deps: ["vet", "lint"]
     cmds:
       - go build -race -o gorum cmd/gorum/main.go
   test:
+    deps: ["vet", "lint"]
     cmds:
       - go clean -testcache
       - go test ./... -v -race
+  vet:
+    cmds:
+      - go vet **/*.go
+  lint:
+    cmds:
+      - golangci-lint run
+  lint-install:
+    cmds:
+      - go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest

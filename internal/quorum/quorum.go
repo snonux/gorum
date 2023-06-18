@@ -85,7 +85,7 @@ func (quo Quorum) score() (scores []Score) {
 			continue
 		}
 		for _, id := range vote.IDs {
-			score, _ := scoreMap[id]
+			score := scoreMap[id]
 			scoreMap[id] = score + 1
 		}
 	}

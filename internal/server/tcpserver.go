@@ -61,7 +61,9 @@ func handleConnection(ctx context.Context, conn net.Conn, cb handlerCb) {
 
 			log.Println("server: received message", remoteAddr, message)
 			response := cb(message)
-			conn.Write([]byte(response))
+			if _, err := conn.Write([]byte(response)); err != nil {
+				log.Println("error:", err)
+			}
 		}
 	}
 }
