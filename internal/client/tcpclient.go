@@ -3,10 +3,10 @@ package client
 import (
 	"context"
 	"fmt"
-	"io"
 	"log"
 	"net"
 
+	"codeberg.org/snonux/gorum/internal/tcp"
 	"codeberg.org/snonux/gorum/internal/vote"
 )
 
@@ -29,18 +29,15 @@ func tcpClientRun(ctx context.Context, node string, ch <-chan vote.Vote) error {
 		}
 
 		log.Println("tcpclient: sending", message, "to node", node)
+		if err := tcp.WriteStr(conn, message); err != nil {
+			return err
+		}
 
-		bytes := []byte(fmt.Sprintf("%s\n", message))
-		_, err = conn.Write(bytes)
+		response, err := tcp.ReadStr(conn)
 		if err != nil {
 			return err
 		}
 
-		response, err := io.ReadAll(conn)
-		if err != nil {
-			return err
-		}
-
-		log.Println("tcpclient: received", string(response), "from node", node)
+		log.Println("tcpclient: received", response, "from node", node)
 	}
 }
