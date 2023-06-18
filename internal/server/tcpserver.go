@@ -28,7 +28,9 @@ func tcpServerRun(ctx context.Context, conf config.Config, cb handlerCb) error {
 			continue
 		}
 
-		if !conf.IsNodeWithLookup(conn.RemoteAddr().String(), net.LookupIP) {
+		if !conf.RelaxedMode &&
+			!conf.IsNodeWithLookup(conn.RemoteAddr().String(), net.LookupIP) {
+
 			log.Println("server: denying connection, peer not a node:", conn.RemoteAddr().String())
 			conn.Close()
 			continue
