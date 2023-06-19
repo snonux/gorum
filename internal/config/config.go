@@ -21,66 +21,78 @@ type Config struct {
 	nodeNumberCache map[string]int
 }
 
-// TODO Refactor all unit tests to use a constructor here
-// and to initialize the nodeNumberCache inside of the constructor!
-func New(configFile string) (Config, error) {
-	var c Config
+func New(arg any) (Config, error) {
+	var conf *Config
 
+	switch arg := arg.(type) {
+	case string:
+		// Used to read a config from a file.
+		conf = &Config{}
+		if err := conf.readConfigFile(arg); err != nil {
+			return *conf, err
+		}
+	case Config:
+		// Used to initialize a custom config from unit tests.
+		conf = &arg
+	default:
+		log.Fatal("unable to initialize config")
+	}
+
+	if conf.LoopIntervalS == 0 {
+		conf.LoopIntervalS = 10
+	}
+
+	if conf.MyID == "" {
+		hostname, err := os.Hostname()
+		if err != nil {
+			return *conf, err
+		}
+		conf.MyID = hostname
+	}
+
+	conf.nodeNumberCache = make(map[string]int, len(conf.Nodes))
+	for i, node := range conf.Nodes {
+		conf.nodeNumberCache[utils.StripPort(node)] = i
+	}
+
+	return *conf, nil
+}
+
+func (conf *Config) readConfigFile(configFile string) error {
 	file, err := os.Open(configFile)
 	if err != nil {
-		return c, err
+		return err
 	}
 	defer file.Close()
 
 	bytes, err := io.ReadAll(file)
 	if err != nil {
-		return c, err
+		return err
 	}
 
-	err = json.Unmarshal(bytes, &c)
+	err = json.Unmarshal(bytes, conf)
 	if err != nil {
-		return c, err
+		return nil
 	}
 
-	if c.LoopIntervalS == 0 {
-		c.LoopIntervalS = 10
-	}
-
-	if c.MyID == "" {
-		hostname, err := os.Hostname()
-		if err != nil {
-			return c, err
-		}
-		c.MyID = hostname
-	}
-
-	return c, nil
+	return nil
 }
 
-func (c *Config) NodeNumber(node string) int {
-	if c.nodeNumberCache == nil {
-		c.nodeNumberCache = make(map[string]int, len(c.Nodes))
-	}
-	nodeNumber, ok := c.nodeNumberCache[node]
+func (conf Config) NodeNumber(node string) int {
+	node = utils.StripPort(node)
+	nodeNumber, ok := conf.nodeNumberCache[node]
 	if ok {
 		return nodeNumber
-	}
-
-	for i, node_ := range c.Nodes {
-		if node == utils.StripPort(node_) {
-			c.nodeNumberCache[node] = i
-			return i
-		}
 	}
 
 	log.Println("config:", fmt.Errorf("node %s not found - it will affect it's score!", node))
 	return 0
 }
 
-func (c Config) IsNode(remoteAddr string) bool {
+func (conf Config) IsNode(remoteAddr string) bool {
 	remoteAddr = utils.StripPort(remoteAddr)
 
-	for _, node := range c.Nodes {
+	for _, node := range conf.Nodes {
 		if remoteAddr == utils.StripPort(node) {
 			return true
 		}
@@ -89,10 +101,10 @@ func (c Config) IsNode(remoteAddr string) bool {
 	return false
 }
 
-func (c Config) IsNodeWithLookup(remoteAddr string, lookupIP func(string) ([]net.IP, error)) bool {
+func (conf Config) IsNodeWithLookup(remoteAddr string, lookupIP func(string) ([]net.IP, error)) bool {
 	remoteAddr = utils.StripPort(remoteAddr)
 
-	for _, node := range c.Nodes {
+	for _, node := range conf.Nodes {
 		ips, err := lookupIP(utils.StripPort(node))
 		if err != nil {
 			log.Println("config:", err)
