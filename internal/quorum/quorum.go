@@ -92,7 +92,7 @@ func (quo Quorum) scores() (scores []Score) {
 		}
 		for _, id := range vote.IDs {
 			score := scoreMap[id]
-			scoreMap[id] = score + 1
+			scoreMap[id] = score + 100
 		}
 	}
 
@@ -106,7 +106,6 @@ func (quo Quorum) scores() (scores []Score) {
 		}
 
 		// Score tie, use node number.
-		// TODO: Don't do based on NodeNumber, but based on a priority
 		i_, _ := quo.conf.NodeNumber(scores[i].ID)
 		j_, _ := quo.conf.NodeNumber(scores[j].ID)
 		return i_ < j_
@@ -135,20 +134,20 @@ func (quo *Quorum) persistScores() error {
 	defer fd.Close()
 
 	var sb strings.Builder
-	sb.WriteString("current pos id score\n")
-
 	for i, score := range scores {
+		sb.WriteString("At position ")
+		sb.WriteString(strconv.Itoa(i + 1))
+
 		if score.ID == quo.conf.MyID {
-			sb.WriteString("yes")
+			sb.WriteString(" is current node ")
 		} else {
-			sb.WriteString("no")
+			sb.WriteString(" is partner node ")
 		}
-		sb.WriteString(" ")
-		sb.WriteString(strconv.Itoa(i))
-		sb.WriteString(" ")
 		sb.WriteString(score.ID)
-		sb.WriteString(" ")
+
+		sb.WriteString(" with score of ")
 		sb.WriteString(strconv.Itoa(score.Value))
+
 		sb.WriteString("\n")
 	}
 

@@ -42,8 +42,8 @@ func TestScore(t *testing.T) {
 		t.Errorf("Expected scores to be of length 3: %v", scores)
 	}
 
-	if scores[0].ID != "bar" || scores[0].Value != 3 {
-		t.Errorf("Expected score[0] to be {bar,3}: %v", scores[0])
+	if scores[0].ID != "bar" || scores[0].Value != 300 {
+		t.Errorf("Expected score[0] to be {bar,300}: %v", scores[0])
 	}
 }
 
@@ -78,8 +78,8 @@ func TestTieScore(t *testing.T) {
 		if len(scores) != 3 {
 			t.Errorf("Expected scores to be of length 3: %v", scores)
 		}
-		if scores[0].ID != "foo" || scores[0].Value != 3 {
-			t.Errorf("Expected score[0] to be {foo,3}: %v", scores[0])
+		if scores[0].ID != "foo" || scores[0].Value != 300 {
+			t.Errorf("Expected score[0] to be {foo,300}: %v", scores[0])
 		}
 
 		winner := scores[0].ID
@@ -101,8 +101,8 @@ func TestTieScore(t *testing.T) {
 		if len(scores) != 3 {
 			t.Errorf("Expected scores to be of length 3: %v", scores)
 		}
-		if scores[0].ID != "bar" || scores[0].Value != 3 {
-			t.Errorf("Expected score[0] to be {bar,3}: %v", scores[0])
+		if scores[0].ID != "bar" || scores[0].Value != 300 {
+			t.Errorf("Expected score[0] to be {bar,300}: %v", scores[0])
 		}
 
 		winner := scores[0].ID
