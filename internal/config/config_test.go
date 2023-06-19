@@ -10,25 +10,14 @@ func TestNodeNumber(t *testing.T) {
 	t.Parallel()
 	conf := Config{Nodes: []string{"localhost:1234", "hamburger:4321"}}
 
-	num, err := conf.NodeNumber("localhost")
-	if err != nil {
-		t.Errorf(err.Error())
-	}
+	num := conf.NodeNumber("localhost")
 	if num != 0 {
 		t.Errorf("localhost should be node number 0 but is %d", num)
 	}
 
-	num, err = conf.NodeNumber("hamburger")
-	if err != nil {
-		t.Errorf(err.Error())
-	}
+	num = conf.NodeNumber("hamburger")
 	if num != 1 {
 		t.Errorf("hamburger should be node number 1 but is %d", num)
-	}
-
-	_, err = conf.NodeNumber("doener")
-	if err == nil {
-		t.Errorf("doener is not a node")
 	}
 }
 
