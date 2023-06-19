@@ -2,8 +2,12 @@ package quorum
 
 import (
 	"context"
+	"fmt"
 	"log"
+	"os"
 	"sort"
+	"strconv"
+	"strings"
 	"time"
 
 	"codeberg.org/snonux/gorum/internal/config"
@@ -57,9 +61,11 @@ func (quo Quorum) Start(ctx context.Context) <-chan vote.Vote {
 					log.Println("quorum: changed my vote:", myVote)
 					ch <- myVote
 				}
-				quo.score()
 			case <-ctx.Done():
 				return
+			}
+			if err := quo.persistScores(); err != nil {
+				log.Println("quorum:", err)
 			}
 		}
 	}()
@@ -77,7 +83,7 @@ func (quo Quorum) vote(v vote.Vote) {
 	quo.votes[v.FromID] = v
 }
 
-func (quo Quorum) score() (scores []Score) {
+func (quo Quorum) scores() (scores []Score) {
 	scoreMap := make(map[string]int)
 
 	for _, vote := range quo.votes {
@@ -100,13 +106,60 @@ func (quo Quorum) score() (scores []Score) {
 		}
 
 		// Score tie, use node number.
+		// TODO: Don't do based on NodeNumber, but based on a priority
 		i_, _ := quo.conf.NodeNumber(scores[i].ID)
 		j_, _ := quo.conf.NodeNumber(scores[j].ID)
 		return i_ < j_
 	})
 
-	log.Println("quorum: scores are ", scores)
 	return
+}
+
+func (quo *Quorum) persistScores() error {
+	scores := quo.scores()
+	log.Println("quorum scores:", scores)
+
+	if _, err := os.Stat(quo.conf.StateDir); os.IsNotExist(err) {
+		if err := os.MkdirAll(quo.conf.StateDir, 0755); err != nil {
+			return err
+		}
+	}
+
+	stateFile := fmt.Sprintf("%s/scores", quo.conf.StateDir)
+	stateTmpFile := fmt.Sprintf("%s.tmp", stateFile)
+
+	fd, err := os.Create(stateTmpFile)
+	if err != nil {
+		return err
+	}
+	defer fd.Close()
+
+	var sb strings.Builder
+	sb.WriteString("current pos id score\n")
+
+	for i, score := range scores {
+		if score.ID == quo.conf.MyID {
+			sb.WriteString("yes")
+		} else {
+			sb.WriteString("no")
+		}
+		sb.WriteString(" ")
+		sb.WriteString(strconv.Itoa(i))
+		sb.WriteString(" ")
+		sb.WriteString(score.ID)
+		sb.WriteString(" ")
+		sb.WriteString(strconv.Itoa(score.Value))
+		sb.WriteString("\n")
+	}
+
+	if _, err := fd.WriteString(sb.String()); err != nil {
+		return err
+	}
+
+	if err := fd.Sync(); err != nil {
+		return err
+	}
+	return os.Rename(stateTmpFile, stateFile)
 }
 
 func (quo *Quorum) makeMyVote() (vote.Vote, bool) {

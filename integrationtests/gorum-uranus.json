@@ -5,6 +5,7 @@
   "Address": ":3412",
   "Nodes": [
     "localhost:1234",
+    "localhost:2341",
     "localhost:3412"
   ]
 }

@@ -37,7 +37,7 @@ func TestScore(t *testing.T) {
 	vote4.ExpiresAt = inOneHour
 	quo.vote(vote4)
 
-	scores := quo.score()
+	scores := quo.scores()
 	if len(scores) != 3 {
 		t.Errorf("Expected scores to be of length 3: %v", scores)
 	}
@@ -73,7 +73,7 @@ func TestTieScore(t *testing.T) {
 		)
 
 		addVotes(conf, quo)
-		scores := quo.score()
+		scores := quo.scores()
 
 		if len(scores) != 3 {
 			t.Errorf("Expected scores to be of length 3: %v", scores)
@@ -96,7 +96,7 @@ func TestTieScore(t *testing.T) {
 		)
 
 		addVotes(conf, quo)
-		scores := quo.score()
+		scores := quo.scores()
 
 		if len(scores) != 3 {
 			t.Errorf("Expected scores to be of length 3: %v", scores)
