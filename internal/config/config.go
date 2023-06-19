@@ -21,6 +21,8 @@ type Config struct {
 	nodeNumberCache map[string]int
 }
 
+// TODO Refactor all unit tests to use a constructor here
+// and to initialize the nodeNumberCache inside of the constructor!
 func New(configFile string) (Config, error) {
 	var c Config
 
