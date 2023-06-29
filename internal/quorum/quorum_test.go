@@ -13,7 +13,7 @@ var inOneHour = time.Now().Add(1 * time.Hour)
 func TestScore(t *testing.T) {
 	t.Parallel()
 
-	conf, _ := config.New(
+	conf, _ := config.NewFromConfig(
 		config.Config{Nodes: []string{"foo:1234", "bar:4321", "baz:3444"}},
 	)
 	quo := New(conf)
@@ -69,7 +69,7 @@ func TestTieScore(t *testing.T) {
 
 	t.Run("First tie score test", func(t *testing.T) {
 		// If it is a tie, the first particpant (here: "foo") will win.
-		conf, _ := config.New(
+		conf, _ := config.NewFromConfig(
 			config.Config{Nodes: []string{"foo:1234", "bar:4321", "baz:3444"}},
 		)
 		quo := New(conf)
@@ -92,7 +92,7 @@ func TestTieScore(t *testing.T) {
 
 	t.Run("Second tie score test", func(t *testing.T) {
 		// If it is a tie, the first particpant (here: "bar") will win.
-		conf, _ := config.New(
+		conf, _ := config.NewFromConfig(
 			config.Config{Nodes: []string{"bar:1234", "foo:4321", "baz:3444"}},
 		)
 		quo := New(conf)
@@ -115,7 +115,7 @@ func TestTieScore(t *testing.T) {
 }
 
 func TestExpire(t *testing.T) {
-	conf, _ := config.New(
+	conf, _ := config.NewFromConfig(
 		config.Config{Nodes: []string{"foo:1234", "bar:4321", "bay:2212"}},
 	)
 	quo := New(conf)
@@ -149,7 +149,7 @@ func TestExpire(t *testing.T) {
 }
 
 func TestLiveNodes(t *testing.T) {
-	conf, _ := config.New(
+	conf, _ := config.NewFromConfig(
 		config.Config{Nodes: []string{"foo:1234", "bay:4321"}},
 	)
 	quo := New(conf)

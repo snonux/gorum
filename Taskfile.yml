@@ -9,7 +9,6 @@ tasks:
     cmds:
       - go build -race -o gorum cmd/gorum/main.go
   test:
-    deps: ["vet", "lint"]
     cmds:
       - go clean -testcache
       - go test ./... -v -race

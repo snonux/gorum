@@ -10,7 +10,7 @@ import (
 func TestVote(t *testing.T) {
 	t.Parallel()
 
-	conf, _ := config.New(config.Config{MyID: "foo.zone"})
+	conf, _ := config.NewFromConfig(config.Config{MyID: "foo.zone"})
 	v, _ := New(conf, []string{"foo", "bar", "baz", "bay"})
 
 	if v.FromID != "foo.zone" {
@@ -33,7 +33,7 @@ func TestVote(t *testing.T) {
 func TestVoteExpiry(t *testing.T) {
 	t.Parallel()
 
-	conf, _ := config.New(config.Config{MyID: "foo.zone"})
+	conf, _ := config.NewFromConfig(config.Config{MyID: "foo.zone"})
 	v, _ := New(conf, []string{"foo", "bar", "baz", "bay"})
 
 	// Set expiry 1h into the future
@@ -52,7 +52,7 @@ func TestVoteExpiry(t *testing.T) {
 func TestMarshalling(t *testing.T) {
 	t.Parallel()
 
-	conf, _ := config.New(config.Config{MyID: "foo.zone"})
+	conf, _ := config.NewFromConfig(config.Config{MyID: "foo.zone"})
 	v, _ := New(conf, []string{"foo", "bar", "baz", "bay"})
 
 	jsonStr, err := v.ToJSON()
