@@ -42,7 +42,6 @@ func (quo Quorum) Start(ctx context.Context) <-chan vote.Vote {
 
 	interval := time.Second * time.Duration(quo.conf.LoopIntervalS)
 	if vote.Expiry <= interval {
-		// TODO: When to use log.Fatal and when to use panic?
 		log.Fatal("quorum: LoopIntervalS ", quo.conf.LoopIntervalS,
 			" should be less than the vote expiry of ", vote.Expiry)
 	}
@@ -50,23 +49,37 @@ func (quo Quorum) Start(ctx context.Context) <-chan vote.Vote {
 	go func() {
 		defer close(ch)
 
+		var (
+			myVote  vote.Vote
+			changed bool
+		)
+
 		for {
 			select {
 			case <-time.After(interval):
-				myVote, _ := quo.makeMyVote()
+				myVote, _ = quo.makeMyVote()
 				log.Println("quorum: made my vote:", myVote)
 				ch <- myVote
 			case v := <-quo.voteCh:
 				quo.vote(v)
-				if myVote, changed := quo.makeMyVote(); changed {
+				if myVote, changed = quo.makeMyVote(); changed {
 					log.Println("quorum: changed my vote:", myVote)
 					ch <- myVote
 				}
 			case <-ctx.Done():
 				return
 			}
-			if err := quo.persist(); err != nil {
+
+			scoresStr, err := quo.persist()
+			if err != nil {
 				log.Println("quorum:", err)
+				notifyError(quo.conf, err)
+				continue
+			}
+			if changed {
+				if err := notify(quo.conf, "GORUM: Quorum changed", scoresStr); err != nil {
+					log.Println("quorum:", err)
+				}
 			}
 		}
 	}()
@@ -109,25 +122,9 @@ func (quo Quorum) scores() (scores []Score) {
 	return
 }
 
-func (quo *Quorum) persist() error {
+func (quo *Quorum) str() string {
 	scores := quo.scores()
 	log.Println("quorum scores:", scores)
-
-	if _, err := os.Stat(quo.conf.StateDir); os.IsNotExist(err) {
-		if err := os.MkdirAll(quo.conf.StateDir, 0755); err != nil {
-			return err
-		}
-	}
-
-	stateFile := fmt.Sprintf("%s/scores", quo.conf.StateDir)
-	stateTmpFile := fmt.Sprintf("%s.tmp", stateFile)
-
-	// TODO: Also create a "is_leader" marker file in the fs!
-	fd, err := os.Create(stateTmpFile)
-	if err != nil {
-		return err
-	}
-	defer fd.Close()
 
 	var sb strings.Builder
 	for i, score := range scores {
@@ -150,18 +147,40 @@ func (quo *Quorum) persist() error {
 		sb.WriteString("\n")
 	}
 
-	if _, err := fd.WriteString(sb.String()); err != nil {
-		return err
+	return sb.String()
+}
+
+func (quo *Quorum) persist() (string, error) {
+	scoresStr := quo.str()
+
+	if _, err := os.Stat(quo.conf.StateDir); os.IsNotExist(err) {
+		if err := os.MkdirAll(quo.conf.StateDir, 0755); err != nil {
+			return scoresStr, err
+		}
+	}
+
+	stateFile := fmt.Sprintf("%s/scores", quo.conf.StateDir)
+	stateTmpFile := fmt.Sprintf("%s.tmp", stateFile)
+
+	// TODO: Also create a "is_leader" marker file in the fs!
+	fd, err := os.Create(stateTmpFile)
+	if err != nil {
+		return scoresStr, err
+	}
+	defer fd.Close()
+
+	if _, err := fd.WriteString(scoresStr); err != nil {
+		return scoresStr, err
 	}
 
 	if err := fd.Sync(); err != nil {
-		return err
+		return scoresStr, err
 	}
-	return os.Rename(stateTmpFile, stateFile)
+	return scoresStr, os.Rename(stateTmpFile, stateFile)
 }
 
 func (quo *Quorum) makeMyVote() (vote.Vote, bool) {
-	newVote, err := quo.pruneVotes()
+	newVote, err := quo.expireOldVotes()
 	if err != nil {
 		log.Println("quorum:", err)
 		return quo.myVote, false
@@ -175,7 +194,7 @@ func (quo *Quorum) makeMyVote() (vote.Vote, bool) {
 	return quo.myVote, true
 }
 
-func (quo Quorum) pruneVotes() (vote.Vote, error) {
+func (quo Quorum) expireOldVotes() (vote.Vote, error) {
 	var expired []string
 	var live []string
 
