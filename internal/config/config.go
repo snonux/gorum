@@ -19,6 +19,9 @@ type Config struct {
 	MyID            string `json:"MyID,omitempty"`
 	RelaxedMode     bool   `json:"RelaxedMode,omitempty"`
 	nodeNumberCache map[string]int
+	EmailTo         string `json:"EmailTo,omitempty"`
+	EmailFrom       string `json:"EmailFrom,omitempty"`
+	SMTPServer      string `json:"SMTPServer,omitempty"`
 }
 
 func New(configFile string) (Config, error) {
