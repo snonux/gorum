@@ -16,22 +16,22 @@ func TestScore(t *testing.T) {
 	conf, _ := config.New(config.WithNodes("foo:1234", "bar:4321", "baz:3444"))
 	quo := New(conf)
 
-	vote1, _ := vote.New(conf, []string{"foo", "bar"})
+	vote1, _ := vote.New(conf, "foo", "bar")
 	vote1.FromID = "foo"
 	vote1.ExpiresAt = inOneHour
 	quo.vote(vote1)
 
-	vote2, _ := vote.New(conf, []string{"bar", "baz"})
+	vote2, _ := vote.New(conf, "bar", "baz")
 	vote2.FromID = "bar"
 	vote2.ExpiresAt = inOneHour
 	quo.vote(vote2)
 
-	vote3_dup, _ := vote.New(conf, []string{"bar", "baz"})
+	vote3_dup, _ := vote.New(conf, "bar", "baz")
 	vote3_dup.FromID = "bar"
 	vote3_dup.ExpiresAt = inOneHour
 	quo.vote(vote3_dup)
 
-	vote4, _ := vote.New(conf, []string{"foo", "bar", "baz"})
+	vote4, _ := vote.New(conf, "foo", "bar", "baz")
 	vote4.FromID = "baz"
 	vote4.ExpiresAt = inOneHour
 	quo.vote(vote4)
@@ -49,17 +49,17 @@ func TestScore(t *testing.T) {
 
 func TestTieScore(t *testing.T) {
 	addVotes := func(conf config.Config, quo Quorum) {
-		vote1, _ := vote.New(conf, []string{"foo", "bar", "baz"})
+		vote1, _ := vote.New(conf, "foo", "bar", "baz")
 		vote1.FromID = "foo"
 		vote1.ExpiresAt = inOneHour
 		quo.vote(vote1)
 
-		vote2, _ := vote.New(conf, []string{"foo", "bar", "baz"})
+		vote2, _ := vote.New(conf, "foo", "bar", "baz")
 		vote2.FromID = "bar"
 		vote2.ExpiresAt = inOneHour
 		quo.vote(vote2)
 
-		vote3, _ := vote.New(conf, []string{"foo", "bar", "baz"})
+		vote3, _ := vote.New(conf, "foo", "bar", "baz")
 		vote3.FromID = "baz"
 		vote3.ExpiresAt = inOneHour
 		quo.vote(vote3)
@@ -112,12 +112,12 @@ func TestExpire(t *testing.T) {
 	conf, _ := config.New(config.WithNodes("foo:1234", "bar:4321", "bay:2212"))
 	quo := New(conf)
 
-	vote1, _ := vote.New(conf, []string{"bar", "baz", "bay"})
+	vote1, _ := vote.New(conf, "bar", "baz", "bay")
 	vote1.FromID = "foo"
 	vote1.ExpiresAt = inOneHour
 	quo.vote(vote1)
 
-	vote2, _ := vote.New(conf, []string{"foo", "bar", "baz"})
+	vote2, _ := vote.New(conf, "foo", "bar", "baz")
 	vote2.FromID = "bar"
 	vote2.ExpiresAt = time.Now()
 	quo.vote(vote2)
@@ -144,11 +144,11 @@ func TestLiveNodes(t *testing.T) {
 	conf, _ := config.New(config.WithNodes("foo:1234", "bay:4321"))
 	quo := New(conf)
 
-	vote1, _ := vote.New(conf, []string{"bar", "baz", "bay"})
+	vote1, _ := vote.New(conf, "bar", "baz", "bay")
 	vote1.ExpiresAt = inOneHour
 	quo.vote(vote1)
 
-	vote2, _ := vote.New(conf, []string{"foo", "bar", "baz"})
+	vote2, _ := vote.New(conf, "foo", "bar", "baz")
 	vote2.ExpiresAt = inOneHour
 	quo.vote(vote2)
 

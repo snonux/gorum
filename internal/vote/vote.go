@@ -15,7 +15,7 @@ type Vote struct {
 	ExpiresAt time.Time `json:"-"`
 }
 
-func New(conf config.Config, ids []string) (Vote, error) {
+func New(conf config.Config, ids ...string) (Vote, error) {
 	var v Vote
 
 	v.FromID = conf.MyID

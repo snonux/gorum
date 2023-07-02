@@ -11,7 +11,7 @@ func TestVote(t *testing.T) {
 	t.Parallel()
 
 	conf, _ := config.New(config.WithMyID("foo.zone"))
-	v, _ := New(conf, []string{"foo", "bar", "baz", "bay"})
+	v, _ := New(conf, "foo", "bar", "baz", "bay")
 
 	if v.FromID != "foo.zone" {
 		t.Errorf("Expected vote to come from foo.zone but came from %s", v.FromID)
@@ -34,7 +34,7 @@ func TestVoteExpiry(t *testing.T) {
 	t.Parallel()
 
 	conf, _ := config.New(config.WithMyID("foo.zone"))
-	v, _ := New(conf, []string{"foo", "bar", "baz", "bay"})
+	v, _ := New(conf, "foo", "bar", "baz", "bay")
 
 	// Set expiry 1h into the future
 	v.ExpiresAt = time.Now().Add(1 * time.Hour)
@@ -53,7 +53,7 @@ func TestMarshalling(t *testing.T) {
 	t.Parallel()
 
 	conf, _ := config.New(config.WithMyID("foo.zone"))
-	v, _ := New(conf, []string{"foo", "bar", "baz", "bay"})
+	v, _ := New(conf, "foo", "bar", "baz", "bay")
 
 	jsonStr, err := v.ToJSON()
 	if err != nil {

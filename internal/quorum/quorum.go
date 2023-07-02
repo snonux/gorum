@@ -211,5 +211,5 @@ func (quo Quorum) expireOldVotes() (vote.Vote, error) {
 		delete(quo.votes, e)
 	}
 
-	return vote.New(quo.conf, live)
+	return vote.New(quo.conf, live...)
 }
