@@ -8,7 +8,7 @@ import (
 
 func TestNodeNumber(t *testing.T) {
 	t.Parallel()
-	conf, _ := NewFromConfig(Config{Nodes: []string{"localhost:1234", "hamburger:4321"}})
+	conf, _ := New(WithNodes("localhost:1234", "hamburger:4321"))
 
 	num := conf.NodeNumber("localhost")
 	if num != 0 {
@@ -23,7 +23,7 @@ func TestNodeNumber(t *testing.T) {
 
 func TestIsNode(t *testing.T) {
 	t.Parallel()
-	conf, _ := NewFromConfig(Config{Nodes: []string{"localhost:1234", "hamburger:4321"}})
+	conf, _ := New(WithNodes("localhost:1234", "hamburger:4321"))
 
 	remoteAddr := "localhost:323232"
 	if !conf.IsNode(remoteAddr) {
@@ -38,7 +38,7 @@ func TestIsNode(t *testing.T) {
 
 func TestIsNodeWithLookup(t *testing.T) {
 	t.Parallel()
-	conf, _ := NewFromConfig(Config{Nodes: []string{"localhost:1234", "hamburger:4321"}})
+	conf, _ := New(WithNodes("localhost:1234", "hamburger:4321"))
 
 	lookupIP := func(addr string) ([]net.IP, error) {
 		switch addr {

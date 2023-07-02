@@ -10,7 +10,7 @@ import (
 )
 
 func Run(ctx context.Context, configFile string, loopIntervalS int64) error {
-	conf, err := config.New(configFile)
+	conf, err := config.NewFromConfigFile(configFile)
 	if err != nil {
 		return err
 	}

@@ -24,7 +24,7 @@ type Config struct {
 	SMTPServer      string `json:"SMTPServer,omitempty"`
 }
 
-func New(configFile string) (Config, error) {
+func NewFromConfigFile(configFile string) (Config, error) {
 	var conf Config
 
 	file, err := os.Open(configFile)
@@ -43,14 +43,50 @@ func New(configFile string) (Config, error) {
 		return conf, err
 	}
 
-	return NewFromConfig(conf)
+	return conf.setDefaults()
 }
 
-func NewFromConfig(conf Config) (Config, error) {
-	return conf.initialize()
+func New(options ...func(*Config)) (Config, error) {
+	var conf Config
+
+	for _, opt := range options {
+		opt(&conf)
+	}
+
+	return conf.setDefaults()
 }
 
-func (conf Config) initialize() (Config, error) {
+func WithStateDir(stateDir string) func(*Config) {
+	return func(conf *Config) {
+		conf.StateDir = stateDir
+	}
+}
+
+func WithAddress(address string) func(*Config) {
+	return func(conf *Config) {
+		conf.Address = address
+	}
+}
+
+func WithNodes(nodes ...string) func(*Config) {
+	return func(conf *Config) {
+		conf.Nodes = append(conf.Nodes, nodes...)
+	}
+}
+
+func WithMyID(id string) func(*Config) {
+	return func(conf *Config) {
+		conf.MyID = id
+	}
+}
+
+func WithRelaxedMode() func(*Config) {
+	return func(conf *Config) {
+		conf.RelaxedMode = true
+	}
+}
+
+func (conf Config) setDefaults() (Config, error) {
 	if conf.LoopIntervalS == 0 {
 		conf.LoopIntervalS = 10
 	}
