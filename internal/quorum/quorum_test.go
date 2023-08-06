@@ -45,6 +45,11 @@ func TestScore(t *testing.T) {
 	if scores[0].ID != "bar" || scores[0].Value != 306 {
 		t.Errorf("Expected score[0] to be {bar,306}: %v", scores[0])
 	}
+
+	winner, _ := scores.Winner()
+	if winner.ID != "bar" {
+		t.Errorf("expectted bar to be the winner, but the winner is %s", winner.ID)
+	}
 }
 
 func TestTieScore(t *testing.T) {
