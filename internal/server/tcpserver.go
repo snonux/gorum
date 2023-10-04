@@ -15,7 +15,7 @@ type handlerCb func(message string) string
 func tcpServerRun(ctx context.Context, conf config.Config, cb handlerCb) error {
 	listener, err := net.Listen("tcp", conf.Address)
 	if err != nil {
-		return fmt.Errorf("error starting TCP server: %s", err.Error())
+		return fmt.Errorf("error starting TCP server: %w", err)
 	}
 	defer listener.Close()
 
