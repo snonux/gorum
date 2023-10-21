@@ -1,5 +1,7 @@
 {
   "StateDir": "./",
+  "ScoreFile": "scores.mars",
+  "WinnerFile": "is_winner.mars",
   "MyID": "mars",
   "RelaxedMode": true,
   "Address": ":2341",

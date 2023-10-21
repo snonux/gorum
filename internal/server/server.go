@@ -32,7 +32,6 @@ func runServer(ctx context.Context, conf config.Config, quo quorum.Quorum) error
 	defer cancel()
 
 	ch := make(chan vote.Vote)
-
 	go func() {
 		for {
 			select {

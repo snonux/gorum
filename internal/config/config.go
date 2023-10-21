@@ -13,6 +13,8 @@ import (
 
 type Config struct {
 	StateDir        string
+	ScoreFile       string
+	WinnerFile      string
 	Address         string
 	Nodes           []string
 	LoopIntervalS   int64  `json:"LoopIntervalS,omitempty"`
@@ -87,10 +89,15 @@ func WithRelaxedMode() func(*Config) {
 }
 
 func (conf Config) setDefaults() (Config, error) {
+	if conf.ScoreFile == "" {
+		conf.ScoreFile = "scores"
+	}
+	if conf.WinnerFile == "" {
+		conf.WinnerFile = "is_winner"
+	}
 	if conf.LoopIntervalS == 0 {
 		conf.LoopIntervalS = 10
 	}
-
 	if conf.MyID == "" {
 		hostname, err := os.Hostname()
 		if err != nil {
@@ -103,7 +110,6 @@ func (conf Config) setDefaults() (Config, error) {
 	for i, node := range conf.Nodes {
 		conf.nodeNumberCache[utils.StripPort(node)] = i
 	}
-
 	return conf, nil
 }
 

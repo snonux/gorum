@@ -185,11 +185,11 @@ func (quo *Quorum) persist(changed bool) error {
 		return err
 	}
 
-	return writeFileViaTmp(fmt.Sprintf("%s/scores", quo.conf.StateDir), scoresStr)
+	return writeFileViaTmp(fmt.Sprintf("%s/%s", quo.conf.StateDir, quo.conf.ScoreFile), scoresStr)
 }
 
 func (quo *Quorum) persistWinner(winnerStr string) error {
-	winnerFile := fmt.Sprintf("%s/is_winner", quo.conf.StateDir)
+	winnerFile := fmt.Sprintf("%s/%s", quo.conf.StateDir, quo.conf.WinnerFile)
 	if winnerStr == "" {
 		if _, err := os.Stat(winnerFile); err != nil {
 			return os.Remove(winnerFile)
