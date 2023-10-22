@@ -13,8 +13,10 @@ func Start(ctx context.Context, conf config.Config, myVoteCh <-chan vote.Vote) {
 	log.Println("client: starting")
 	fanOut := make([]chan vote.Vote, len(conf.Nodes))
 
-	for i, node := range conf.Nodes {
-		fanOut[i] = startConnection(ctx, node)
+	nodeNum := 0
+	for _, node := range conf.Nodes {
+		fanOut[nodeNum] = startConnection(ctx, node.Hostname)
+		nodeNum++
 	}
 
 	go func() {

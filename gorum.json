@@ -1,9 +1,16 @@
 {
   "StateDir": "./",
   "Address": "earth:1234",
-  "Nodes": [
-    "earth:1234",
-    "earth:2341",
-    "earth:3412"
-  ]
+  "Nodes": {
+    "FirstNode": {
+      "Hostname": "earth",
+      "Port": 1234,
+      "Priority": 100
+    },
+    "AnotherNode": {
+      "Hostname": "localhsot",
+      "Port": 2345,
+      "Priority": 50
+    }
+  }
 }

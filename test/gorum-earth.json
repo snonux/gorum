@@ -6,8 +6,8 @@
   "RelaxedMode": true,
   "Address": ":1234",
   "Nodes": [
-    "localhost:1234",
-    "localhost:2341",
-    "localhost:3412"
+    "localhost:1234:earth",
+    "localhost:2341:mars",
+    "localhost:3412:uranus"
   ]
 }

@@ -13,7 +13,11 @@ var inOneHour = time.Now().Add(1 * time.Hour)
 func TestScore(t *testing.T) {
 	t.Parallel()
 
-	conf, _ := config.New(config.WithNodes("foo:1234", "bar:4321", "baz:3444"))
+	conf, _ := config.New(config.WithNodes(
+		config.Node{Hostname: "foo", Port: 1234, Priority: 3},
+		config.Node{Hostname: "bar", Port: 4321, Priority: 2},
+		config.Node{Hostname: "baz", Port: 3444, Priority: 1}))
+
 	quo := New(conf)
 
 	vote1, _ := vote.New(conf, "foo", "bar")
@@ -42,8 +46,8 @@ func TestScore(t *testing.T) {
 	}
 
 	t.Log(scores)
-	if scores[0].ID != "bar" || scores[0].Value != 306 {
-		t.Errorf("Expected score[0] to be {bar,306}: %v", scores[0])
+	if scores[0].ID != "bar" || scores[0].Value != 222 {
+		t.Errorf("Expected score[0] to be {bar,222}: %v", scores[0])
 	}
 
 	winner, _ := scores.Winner()
@@ -71,18 +75,22 @@ func TestTieScore(t *testing.T) {
 	}
 
 	t.Run("First tie score test", func(t *testing.T) {
-		// If it is a tie, the first particpant (here: "foo") will win.
-		conf, _ := config.New(config.WithNodes("foo:1234", "bar:4321", "baz:3444"))
+		// If it is a tie, the particpant with the highest prio (here: "foo") will win.
+		conf, _ := config.New(config.WithNodes(
+			config.Node{Hostname: "foo", Port: 1234, Priority: 3},
+			config.Node{Hostname: "bar", Port: 4321, Priority: 2},
+			config.Node{Hostname: "baz", Port: 3444, Priority: 1}))
 		quo := New(conf)
 
 		addVotes(conf, quo)
 		scores := quo.scores()
+		t.Log("scores", scores)
 
 		if len(scores) != 3 {
 			t.Errorf("Expected scores to be of length 3: %v", scores)
 		}
-		if scores[0].ID != "foo" || scores[0].Value != 309 {
-			t.Errorf("Expected score[0] to be {foo,309}: %v", scores[0])
+		if scores[0].ID != "foo" || scores[0].Value != 333 {
+			t.Errorf("Expected score[0] to be {foo,333}: %v", scores[0])
 		}
 
 		winner := scores[0].ID
@@ -92,8 +100,11 @@ func TestTieScore(t *testing.T) {
 	})
 
 	t.Run("Second tie score test", func(t *testing.T) {
-		// If it is a tie, the first particpant (here: "bar") will win.
-		conf, _ := config.New(config.WithNodes("bar:1234", "foo:4321", "baz:3444"))
+		// If it is a tie, the particpant with the highest prio (here: "bar") will win.
+		conf, _ := config.New(config.WithNodes(
+			config.Node{Hostname: "bar", Port: 1234, Priority: 3},
+			config.Node{Hostname: "foo", Port: 4321, Priority: 2},
+			config.Node{Hostname: "baz", Port: 3444, Priority: 1}))
 		quo := New(conf)
 
 		addVotes(conf, quo)
@@ -102,8 +113,8 @@ func TestTieScore(t *testing.T) {
 		if len(scores) != 3 {
 			t.Errorf("Expected scores to be of length 3: %v", scores)
 		}
-		if scores[0].ID != "bar" || scores[0].Value != 309 {
-			t.Errorf("Expected score[0] to be {bar,309}: %v", scores[0])
+		if scores[0].ID != "bar" || scores[0].Value != 333 {
+			t.Errorf("Expected score[0] to be {bar,333}: %v", scores[0])
 		}
 
 		winner := scores[0].ID
@@ -114,7 +125,10 @@ func TestTieScore(t *testing.T) {
 }
 
 func TestExpire(t *testing.T) {
-	conf, _ := config.New(config.WithNodes("foo:1234", "bar:4321", "bay:2212"))
+	conf, _ := config.New(config.WithNodes(
+		config.Node{Hostname: "foo", Port: 1234, Priority: 3},
+		config.Node{Hostname: "bar", Port: 4321, Priority: 2},
+		config.Node{Hostname: "bay", Port: 2212, Priority: 1}))
 	quo := New(conf)
 
 	vote1, _ := vote.New(conf, "bar", "baz", "bay")
@@ -146,7 +160,9 @@ func TestExpire(t *testing.T) {
 }
 
 func TestLiveNodes(t *testing.T) {
-	conf, _ := config.New(config.WithNodes("foo:1234", "bay:4321"))
+	conf, _ := config.New(config.WithNodes(
+		config.Node{Hostname: "foo", Port: 1234, Priority: 3},
+		config.Node{Hostname: "bay", Port: 4321, Priority: 1}))
 	quo := New(conf)
 
 	vote1, _ := vote.New(conf, "bar", "baz", "bay")

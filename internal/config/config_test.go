@@ -6,30 +6,32 @@ import (
 	"testing"
 )
 
-func TestNodeNumber(t *testing.T) {
+func TestNodePriority(t *testing.T) {
 	t.Parallel()
-	conf, _ := New(WithNodes("localhost:1234", "hamburger:4321"))
+	conf, _ := New(WithNodes(
+		Node{Hostname: "localhost", Port: 1234, Priority: 200},
+		Node{Hostname: "hamburger", Port: 4321, Priority: 100}))
 
-	num := conf.NodeNumber("localhost")
-	if num != 0 {
-		t.Errorf("localhost should be node number 0 but is %d", num)
+	num, _ := conf.NodePriority("localhost")
+	if num != 200 {
+		t.Errorf("localhost should have priority 200 but has %d", num)
 	}
-
-	num = conf.NodeNumber("hamburger")
-	if num != 1 {
-		t.Errorf("hamburger should be node number 1 but is %d", num)
+	num, _ = conf.NodePriority("hamburger")
+	if num != 100 {
+		t.Errorf("hamburger should have priority 100 but has %d", num)
 	}
 }
 
 func TestIsNode(t *testing.T) {
 	t.Parallel()
-	conf, _ := New(WithNodes("localhost:1234", "hamburger:4321"))
+	conf, _ := New(WithNodes(
+		Node{Hostname: "localhost", Port: 1234, Priority: 200},
+		Node{Hostname: "hamburger", Port: 4321, Priority: 100}))
 
 	remoteAddr := "localhost:323232"
 	if !conf.IsNode(remoteAddr) {
 		t.Errorf("%s should be node of %v", remoteAddr, conf.Nodes)
 	}
-
 	remoteAddr = "foo.zone:2345"
 	if conf.IsNode(remoteAddr) {
 		t.Errorf("%s should not be node of %v", remoteAddr, conf.Nodes)
@@ -38,7 +40,9 @@ func TestIsNode(t *testing.T) {
 
 func TestIsNodeWithLookup(t *testing.T) {
 	t.Parallel()
-	conf, _ := New(WithNodes("localhost:1234", "hamburger:4321"))
+	conf, _ := New(WithNodes(
+		Node{Hostname: "localhost", Port: 1234, Priority: 200},
+		Node{Hostname: "hamburger", Port: 4321, Priority: 100}))
 
 	lookupIP := func(addr string) ([]net.IP, error) {
 		switch addr {

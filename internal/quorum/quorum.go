@@ -113,8 +113,13 @@ func (quo Quorum) scores() (scores Scores) {
 		}
 		for _, id := range vote.IDs {
 			score := scoreMap[id]
-			nodeNumber := quo.conf.NodeNumber(id)
-			scoreMap[id] = score + 100 + (len(quo.conf.Nodes) - nodeNumber)
+			priority, err := quo.conf.NodePriority(id)
+			if err != nil {
+				log.Println(err)
+				scoreMap[id] = score
+				continue
+			}
+			scoreMap[id] = 10*score + priority
 		}
 	}
 
@@ -154,8 +159,9 @@ func (quo *Quorum) strs() (string, string) {
 		}
 		sb.WriteString(score.ID)
 
-		sb.WriteString(" (node #")
-		sb.WriteString(strconv.Itoa(quo.conf.NodeNumber(score.ID)))
+		sb.WriteString(" (priority ")
+		priority, _ := quo.conf.NodePriority(score.ID)
+		sb.WriteString(strconv.Itoa(priority))
 
 		sb.WriteString(") with total score of ")
 		sb.WriteString(strconv.Itoa(score.Value))
