@@ -4,10 +4,25 @@
   "WinnerFile": "is_winner.uranus",
   "MyID": "uranus",
   "RelaxedMode": true,
-  "Address": ":3412",
-  "Nodes": [
-    "localhost:1234",
-    "localhost:2341",
-    "localhost:3412"
-  ]
+  "Address": ":1236",
+  "Nodes": {
+    "first": {
+      "Hostname": "localhost",
+      "Alias": "earth",
+      "Port": 1234,
+      "Priority": 3
+    },
+    "second": {
+      "Hostname": "localhost",
+      "Alias": "mars",
+      "Port": 1235,
+      "Priority": 2
+    },
+    "third": {
+      "Hostname": "localhost",
+      "Alias": "uranus",
+      "Port": 1236,
+      "Priority": 1
+    }
+  }
 }

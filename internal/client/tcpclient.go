@@ -10,8 +10,8 @@ import (
 	"codeberg.org/snonux/gorum/internal/vote"
 )
 
-func tcpClientRun(ctx context.Context, node string, ch <-chan vote.Vote) error {
-	conn, err := net.Dial("tcp", node)
+func tcpClientRun(ctx context.Context, address string, ch <-chan vote.Vote) error {
+	conn, err := net.Dial("tcp", address)
 	if err != nil {
 		return err
 	}
@@ -28,7 +28,7 @@ func tcpClientRun(ctx context.Context, node string, ch <-chan vote.Vote) error {
 			return err
 		}
 
-		log.Println("tcpclient: sending", message, "to node", node)
+		log.Println("tcpclient: sending", message, "to address", address)
 		if err := iorw.WriteStr(conn, message); err != nil {
 			return err
 		}
@@ -38,6 +38,6 @@ func tcpClientRun(ctx context.Context, node string, ch <-chan vote.Vote) error {
 			return err
 		}
 
-		log.Println("tcpclient: received", response, "from node", node)
+		log.Println("tcpclient: received", response, "from address", address)
 	}
 }
