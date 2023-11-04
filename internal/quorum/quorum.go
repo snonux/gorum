@@ -24,25 +24,6 @@ type Quorum struct {
 	votes  map[string]vote.Vote
 }
 
-type Score struct {
-	ID    string
-	Value int
-}
-
-func (s Score) Is(other Score) bool {
-	return s.ID == other.ID && s.Value == other.Value
-}
-
-type Scores []Score
-
-func (s Scores) Winner() (Score, error) {
-	if len(s) == 0 {
-		return Score{}, fmt.Errorf("emtpy score, no winner")
-	}
-
-	return s[0], nil
-}
-
 func New(conf config.Config) Quorum {
 	return Quorum{
 		conf:   conf,
@@ -124,7 +105,7 @@ func (quo Quorum) scores() (scores Scores) {
 	}
 
 	for id, score_ := range scoreMap {
-		scores = append(scores, Score{id, score_})
+		scores = append(scores, Score{id, score_, time.Now()})
 	}
 
 	sort.Slice(scores, func(i, j int) bool {
