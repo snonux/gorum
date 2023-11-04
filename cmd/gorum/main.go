@@ -4,7 +4,6 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"log"
 	"os"
 	"os/signal"
 	"syscall"
@@ -12,7 +11,7 @@ import (
 	"codeberg.org/snonux/gorum/internal"
 )
 
-const versionStr = "v0.0.0"
+const versionStr = "v0.0.3"
 
 func main() {
 	configFile := flag.String("cfg", "/etc/gorum.json", "The config file")
@@ -30,11 +29,10 @@ func main() {
 	defer cancel()
 
 	if err := internal.Run(ctx, *configFile, *loopIntervalS); err != nil {
-		log.Fatal(err)
+		panic(err)
 	}
 
 	<-ctx.Done()
-	log.Println("good bye!")
 }
 
 func contextWithSignal() (context.Context, context.CancelFunc) {
@@ -44,6 +42,7 @@ func contextWithSignal() (context.Context, context.CancelFunc) {
 		ch := make(chan os.Signal, 1)
 		signal.Notify(ch, os.Interrupt, syscall.SIGTERM, syscall.SIGINT)
 		<-ch
+		fmt.Println("Received shutdown signal")
 		cancel()
 	}()
 

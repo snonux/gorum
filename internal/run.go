@@ -2,6 +2,8 @@ package internal
 
 import (
 	"context"
+	"log"
+	"log/syslog"
 
 	"codeberg.org/snonux/gorum/internal/client"
 	"codeberg.org/snonux/gorum/internal/config"
@@ -18,11 +20,24 @@ func Run(ctx context.Context, configFile string, loopIntervalS int64) error {
 		conf.LoopIntervalS = loopIntervalS
 	}
 
+	if conf.LogToSyslog {
+		syslogWriter, err := syslog.New(syslog.LOG_DAEMON, "gorum")
+		if err != nil {
+			return err
+		}
+		log.SetOutput(syslogWriter)
+
+	}
+
+	log.Println("Starting everything up!")
+
 	quo := quorum.New(conf)
 	myVoteCh := quo.Start(ctx)
 	server.Start(ctx, conf, quo)
 	client.Start(ctx, conf, myVoteCh)
 
 	<-ctx.Done()
+	log.Println("Good bye and have a nice day!")
+
 	return nil
 }

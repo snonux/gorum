@@ -25,6 +25,7 @@ func (n Node) Address() string {
 
 type Config struct {
 	StateDir      string
+	LogToSyslog   bool `json:"LogToSyslog,omitempty"`
 	ScoreFile     string
 	WinnerFile    string
 	Address       string
