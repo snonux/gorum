@@ -27,7 +27,6 @@ type Config struct {
 	StateDir      string
 	LogToSyslog   bool `json:"LogToSyslog,omitempty"`
 	ScoreFile     string
-	WinnerFile    string
 	Address       string
 	Nodes         map[string]Node
 	LoopIntervalS int64  `json:"LoopIntervalS,omitempty"`
@@ -121,9 +120,6 @@ func WithRelaxedMode() func(*Config) {
 func (conf Config) setDefaults() (Config, error) {
 	if conf.ScoreFile == "" {
 		conf.ScoreFile = "scores"
-	}
-	if conf.WinnerFile == "" {
-		conf.WinnerFile = "is_winner"
 	}
 	if conf.LoopIntervalS == 0 {
 		conf.LoopIntervalS = 10

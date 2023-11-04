@@ -134,7 +134,7 @@ func (quo Quorum) scores() (scores Scores) {
 	return
 }
 
-func (quo *Quorum) strs() (string, string) {
+func (quo *Quorum) strs() string {
 	scores := quo.scores()
 	log.Println("quorum scores:", scores)
 	winner, err := scores.Winner()
@@ -143,7 +143,6 @@ func (quo *Quorum) strs() (string, string) {
 	}
 
 	var sb strings.Builder
-	winnerStr := ""
 
 	for i, score := range scores {
 		sb.WriteString("At position ")
@@ -151,9 +150,6 @@ func (quo *Quorum) strs() (string, string) {
 
 		if score.ID == quo.conf.MyID {
 			sb.WriteString(" is current node ")
-			if score.Is(winner) {
-				winnerStr = fmt.Sprintf("Yeah, I, %s, am the winner!", winner.ID)
-			}
 		} else {
 			sb.WriteString(" is partner node ")
 		}
@@ -169,11 +165,11 @@ func (quo *Quorum) strs() (string, string) {
 		sb.WriteString("\n")
 	}
 
-	return winnerStr, sb.String()
+	return sb.String()
 }
 
 func (quo *Quorum) persist(changed bool) error {
-	winnerStr, scoresStr := quo.strs()
+	scoresStr := quo.strs()
 
 	if changed {
 		if err := notify(quo.conf, "GORUM: Quorum changed", scoresStr); err != nil {
@@ -187,22 +183,7 @@ func (quo *Quorum) persist(changed bool) error {
 		}
 	}
 
-	if err := quo.persistWinner(winnerStr); err != nil {
-		return err
-	}
-
 	return writeFileViaTmp(fmt.Sprintf("%s/%s", quo.conf.StateDir, quo.conf.ScoreFile), scoresStr)
-}
-
-func (quo *Quorum) persistWinner(winnerStr string) error {
-	winnerFile := fmt.Sprintf("%s/%s", quo.conf.StateDir, quo.conf.WinnerFile)
-	if winnerStr == "" {
-		if _, err := os.Stat(winnerFile); err != nil {
-			return os.Remove(winnerFile)
-		}
-		return nil
-	}
-	return writeFileViaTmp(winnerFile, winnerStr)
 }
 
 func (quo *Quorum) makeMyVote() (vote.Vote, bool) {

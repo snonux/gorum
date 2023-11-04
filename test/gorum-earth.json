@@ -1,7 +1,6 @@
 {
   "StateDir": "./",
   "ScoreFile": "scores.earth",
-  "WinnerFile": "is_winner.earth",
   "MyID": "earth",
   "RelaxedMode": true,
   "Address": "localhost:1234",

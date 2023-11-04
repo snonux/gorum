@@ -1,7 +1,6 @@
 {
   "StateDir": "./",
   "ScoreFile": "scores.uranus",
-  "WinnerFile": "is_winner.uranus",
   "MyID": "uranus",
   "RelaxedMode": true,
   "Address": ":1236",
