@@ -1,4 +1,4 @@
-package quorum
+package notifier
 
 import (
 	"fmt"
@@ -8,15 +8,10 @@ import (
 	"codeberg.org/snonux/gorum/internal/config"
 )
 
-func notifyEnabled(conf config.Config) bool {
-	return conf.EmailFrom != "" && conf.EmailTo != "" && conf.SMTPServer != ""
-}
-
-func notify(conf config.Config, subject, body string) error {
-	if !notifyEnabled(conf) {
+func emailNotify(conf config.Config, subject, body string) error {
+	if !conf.EmailNotifycationEnabled() {
 		return nil
 	}
-
 	log.Println("notify:", subject, body)
 
 	headers := map[string]string{
@@ -39,10 +34,8 @@ func notify(conf config.Config, subject, body string) error {
 		[]string{conf.EmailTo}, []byte(message))
 }
 
-func notifyError(conf config.Config, err error) {
-	if notifyEnabled(conf) {
-		if err := notify(conf, fmt.Sprintf("GORUM: An error occured: %v", err), err.Error()); err != nil {
-			log.Println("error:", err)
-		}
+func emailNotifyError(conf config.Config, err error) {
+	if err := emailNotify(conf, fmt.Sprintf("GORUM: An error occured: %v", err), err.Error()); err != nil {
+		log.Println("error:", err)
 	}
 }

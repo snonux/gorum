@@ -35,6 +35,7 @@ type Config struct {
 	EmailTo       string `json:"EmailTo,omitempty"`
 	EmailFrom     string `json:"EmailFrom,omitempty"`
 	SMTPServer    string `json:"SMTPServer,omitempty"`
+	MailThrottle  int    `json:"MailThrottle,omitempty"`
 }
 
 func NewFromConfigFile(configFile string) (Config, error) {
@@ -68,6 +69,21 @@ func NewFromConfigFile(configFile string) (Config, error) {
 		newNodes[node.Hostname] = node
 	}
 	conf.Nodes = newNodes
+
+	if conf.SMTPServer == "" {
+		hostname, err := os.Hostname()
+		if err != nil {
+			log.Fatal(err)
+		}
+		conf.SMTPServer = fmt.Sprintf("%s:25", hostname)
+		log.Println("Set SMTPServer to " + conf.SMTPServer)
+	}
+
+	if conf.MailThrottle == 0 {
+		// By default, send out an E-Mail once every minute max. This
+		// is to avoid E-Mail bursts.
+		conf.MailThrottle = 60
+	}
 
 	return conf.setDefaults()
 }
@@ -187,4 +203,8 @@ func (conf Config) findNode(hostname string) (Node, error) {
 	}
 
 	return Node{}, fmt.Errorf("node %s not found in %v", hostname, conf.Nodes)
+}
+
+func (conf Config) EmailNotifycationEnabled() bool {
+	return conf.EmailFrom != "" && conf.EmailTo != "" && conf.SMTPServer != ""
 }

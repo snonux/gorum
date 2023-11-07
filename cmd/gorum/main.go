@@ -11,7 +11,7 @@ import (
 	"codeberg.org/snonux/gorum/internal"
 )
 
-const versionStr = "v0.0.3"
+const versionStr = "v0.0.4"
 
 func main() {
 	configFile := flag.String("cfg", "/etc/gorum.json", "The config file")
