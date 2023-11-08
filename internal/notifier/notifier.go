@@ -17,52 +17,49 @@ func New() Notifier {
 }
 
 func (notifier Notifier) Start(ctx context.Context, conf config.Config, scoreCh <-chan string) {
-	// Email throttle channel
-	ch := make(chan string, 1)
+	changedCh := make(chan email, 1)
+	errorCh := make(chan email, 1)
+
+	push := func(ch chan email, email email) {
+		if cap(ch) == len(ch) {
+			<-ch
+		}
+		ch <- email
+	}
 
 	go func() {
 		for scoresStr := range scoreCh {
 			if err := notifier.persistToDisk(conf, scoresStr); err != nil {
-				log.Println(err)
-				// TODO: This kind of email should be throttled, too. In case
-				// there are many errors!
-				emailNotifyError(conf, err)
+				push(errorCh, email{"GORUM error", err.Error()})
 			}
-			if cap(ch) == len(ch) {
-				// Remove the curret score, and replace it with a new score
-				<-ch
-				ch <- scoresStr
-			}
+			push(changedCh, email{"GORUM changed", scoresStr})
 		}
 	}()
 
-	// Throttle how quickly quorum changes are sent out via email.
-	go func() {
-		throttleDuration := time.Duration(conf.MailThrottle)
-
-		for {
-			select {
-			case scoresStr := <-ch:
-				if err := notifier.sendEmail(conf, scoresStr); err != nil {
-					log.Println(err)
-				}
-			case <-ctx.Done():
-				return
-			}
-
-			log.Println("notifier: sleeping some seconds before next E-Mail notification", throttleDuration)
-			select {
-			case <-time.After(throttleDuration):
-			case <-ctx.Done():
-				return
-			}
-
-		}
-	}()
+	go notifier.throttler(ctx, conf, changedCh)
+	go notifier.throttler(ctx, conf, errorCh)
 }
 
-func (notifier Notifier) sendEmail(conf config.Config, scoresStr string) error {
-	return emailNotify(conf, "GORUM: Quorum changed", scoresStr)
+func (notifier Notifier) throttler(ctx context.Context, conf config.Config, ch <-chan email) {
+	throttleDuration := time.Duration(conf.MailThrottle)
+
+	for {
+		select {
+		case email := <-ch:
+			if err := email.send(conf); err != nil {
+				log.Println(err)
+			}
+		case <-ctx.Done():
+			return
+		}
+
+		log.Println("notifier: sleeping some seconds before next E-Mail notification", throttleDuration)
+		select {
+		case <-time.After(throttleDuration):
+		case <-ctx.Done():
+			return
+		}
+	}
 }
 
 func (notifier Notifier) persistToDisk(conf config.Config, scoresStr string) error {
