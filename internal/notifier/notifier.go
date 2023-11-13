@@ -11,21 +11,21 @@ import (
 )
 
 func Start(ctx context.Context, conf config.Config, scoreCh <-chan string) {
+	log.Println("notifier: Starting")
+
 	changedCh := make(chan email, 1)
 	errorCh := make(chan email, 1)
 
 	update := func(ch chan email, email email) {
 		// Replace (update) current element in the channel.
-		if cap(ch) == len(ch) {
-			<-ch
+		select {
+		case <-ch:
+		default:
 		}
 		ch <- email
 	}
 
 	go func() {
-		go sendEmail(ctx, "change report", conf, changedCh)
-		go sendEmail(ctx, "error report", conf, errorCh)
-
 		for scoresStr := range scoreCh {
 			if err := persistToDisk(conf, scoresStr); err != nil {
 				update(errorCh, email{"GORUM error", err.Error()})
@@ -33,10 +33,13 @@ func Start(ctx context.Context, conf config.Config, scoreCh <-chan string) {
 			update(changedCh, email{"GORUM changed", scoresStr})
 		}
 	}()
+
+	go sendEmail(ctx, "change report", conf, changedCh)
+	go sendEmail(ctx, "error report", conf, errorCh)
 }
 
 func sendEmail(ctx context.Context, what string, conf config.Config, ch <-chan email) {
-	throttleDuration := time.Duration(conf.MailThrottle)
+	throttleDuration := time.Duration(conf.MailThrottle) * time.Second
 
 	for {
 		select {
@@ -50,7 +53,7 @@ func sendEmail(ctx context.Context, what string, conf config.Config, ch <-chan e
 
 		select {
 		case <-time.After(throttleDuration):
-			log.Println("notifier:", what, "slept some seconds", throttleDuration)
+			log.Println("notifier:", what, "slept some time", throttleDuration)
 		case <-ctx.Done():
 			return
 		}
