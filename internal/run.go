@@ -33,9 +33,8 @@ func Run(ctx context.Context, configFile string, loopIntervalS int64) error {
 	log.Println("Starting everything up!")
 
 	quo := quorum.New(conf)
-	notifier := notifier.New()
-
 	myVoteCh, scoreCh := quo.Start(ctx)
+
 	server.Start(ctx, conf, quo)
 	client.Start(ctx, conf, myVoteCh)
 	notifier.Start(ctx, conf, scoreCh)
