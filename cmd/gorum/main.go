@@ -41,8 +41,7 @@ func contextWithSignal() (context.Context, context.CancelFunc) {
 	go func() {
 		ch := make(chan os.Signal, 1)
 		signal.Notify(ch, os.Interrupt, syscall.SIGTERM, syscall.SIGINT)
-		<-ch
-		fmt.Println("Received shutdown signal")
+		fmt.Println("Received shutdown signal", <-ch)
 		cancel()
 	}()
 
