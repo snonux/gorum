@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"codeberg.org/snonux/gorum/internal/config"
+	"git.buetow.org/gorum/internal/config"
 )
 
 const Expiry = 11 * time.Second

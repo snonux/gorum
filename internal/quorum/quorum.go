@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"codeberg.org/snonux/gorum/internal/config"
-	"codeberg.org/snonux/gorum/internal/vote"
+	"git.buetow.org/gorum/internal/config"
+	"git.buetow.org/gorum/internal/vote"
 )
 
 type Quorum struct {

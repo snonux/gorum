@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"codeberg.org/snonux/gorum/internal/config"
+	"git.buetow.org/gorum/internal/config"
 )
 
 func TestVote(t *testing.T) {

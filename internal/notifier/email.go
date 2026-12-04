@@ -5,7 +5,7 @@ import (
 	"log"
 	"net/smtp"
 
-	"codeberg.org/snonux/gorum/internal/config"
+	"git.buetow.org/gorum/internal/config"
 )
 
 type email struct {

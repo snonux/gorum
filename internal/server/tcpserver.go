@@ -6,8 +6,8 @@ import (
 	"log"
 	"net"
 
-	"codeberg.org/snonux/gorum/internal/config"
-	"codeberg.org/snonux/gorum/internal/iorw"
+	"git.buetow.org/gorum/internal/config"
+	"git.buetow.org/gorum/internal/iorw"
 )
 
 type handlerCb func(message string) string

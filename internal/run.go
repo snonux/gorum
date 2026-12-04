@@ -5,11 +5,11 @@ import (
 	"log"
 	"log/syslog"
 
-	"codeberg.org/snonux/gorum/internal/client"
-	"codeberg.org/snonux/gorum/internal/config"
-	"codeberg.org/snonux/gorum/internal/notifier"
-	"codeberg.org/snonux/gorum/internal/quorum"
-	"codeberg.org/snonux/gorum/internal/server"
+	"git.buetow.org/gorum/internal/client"
+	"git.buetow.org/gorum/internal/config"
+	"git.buetow.org/gorum/internal/notifier"
+	"git.buetow.org/gorum/internal/quorum"
+	"git.buetow.org/gorum/internal/server"
 )
 
 func Run(ctx context.Context, configFile string, loopIntervalS int64) error {

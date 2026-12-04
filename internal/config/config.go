@@ -8,7 +8,7 @@ import (
 	"net"
 	"os"
 
-	"codeberg.org/snonux/gorum/internal/utils"
+	"git.buetow.org/gorum/internal/utils"
 )
 
 type Node struct {

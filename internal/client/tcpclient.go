@@ -6,8 +6,8 @@ import (
 	"log"
 	"net"
 
-	"codeberg.org/snonux/gorum/internal/iorw"
-	"codeberg.org/snonux/gorum/internal/vote"
+	"git.buetow.org/gorum/internal/iorw"
+	"git.buetow.org/gorum/internal/vote"
 )
 
 func tcpClientRun(ctx context.Context, address string, ch <-chan vote.Vote) error {

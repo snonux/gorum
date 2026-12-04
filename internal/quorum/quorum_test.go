@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"codeberg.org/snonux/gorum/internal/config"
-	"codeberg.org/snonux/gorum/internal/vote"
+	"git.buetow.org/gorum/internal/config"
+	"git.buetow.org/gorum/internal/vote"
 )
 
 var inOneHour = time.Now().Add(1 * time.Hour)

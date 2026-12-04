@@ -5,9 +5,9 @@ import (
 	"log"
 	"time"
 
-	"codeberg.org/snonux/gorum/internal/config"
-	"codeberg.org/snonux/gorum/internal/quorum"
-	"codeberg.org/snonux/gorum/internal/vote"
+	"git.buetow.org/gorum/internal/config"
+	"git.buetow.org/gorum/internal/quorum"
+	"git.buetow.org/gorum/internal/vote"
 )
 
 func Start(ctx context.Context, conf config.Config, quo quorum.Quorum) {

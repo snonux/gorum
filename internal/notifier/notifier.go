@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"codeberg.org/snonux/gorum/internal/config"
+	"git.buetow.org/gorum/internal/config"
 )
 
 func Start(ctx context.Context, conf config.Config, scoreCh <-chan string) {

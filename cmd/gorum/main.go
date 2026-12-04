@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"codeberg.org/snonux/gorum/internal"
+	"git.buetow.org/gorum/internal"
 )
 
 const versionStr = "v0.0.4"
