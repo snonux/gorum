@@ -16,6 +16,8 @@ type Quorum struct {
 	conf config.Config
 	// My own vote, sending to the partners
 	myVote vote.Vote
+	// Last score sent to the notifier, empty without any votes
+	score string
 
 	// From partners received votes
 	voteCh chan vote.Vote
@@ -44,6 +46,11 @@ func (quo Quorum) Start(ctx context.Context) (<-chan vote.Vote, <-chan string) {
 		defer close(voteCh)
 		defer close(scoreCh)
 
+		// Not time.After: every incoming vote would restart it, and my own vote
+		// could then expire at the partners before they get the next one.
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+
 		var (
 			myVote  vote.Vote
 			changed bool
@@ -51,7 +58,7 @@ func (quo Quorum) Start(ctx context.Context) (<-chan vote.Vote, <-chan string) {
 
 		for {
 			select {
-			case <-time.After(interval):
+			case <-ticker.C:
 				myVote, _ = quo.makeMyVote()
 				log.Println("quorum: made my vote:", myVote)
 				voteCh <- myVote
@@ -60,10 +67,13 @@ func (quo Quorum) Start(ctx context.Context) (<-chan vote.Vote, <-chan string) {
 				if myVote, changed = quo.makeMyVote(); changed {
 					log.Println("quorum: changed my vote:", myVote)
 					voteCh <- myVote
-					scoreCh <- quo.strs()
 				}
 			case <-ctx.Done():
 				return
+			}
+
+			if score, changed := quo.makeScore(); changed {
+				scoreCh <- score
 			}
 		}
 	}()
@@ -104,7 +114,12 @@ func (quo Quorum) scores() (scores Scores) {
 		scores = append(scores, Score{id, score_, time.Now()})
 	}
 
+	// Order ties by ID. Otherwise they would keep the random order of the map
+	// iteration, and an unchanged score would look like a changed one.
 	sort.Slice(scores, func(i, j int) bool {
+		if scores[i].Value == scores[j].Value {
+			return scores[i].ID < scores[j].ID
+		}
 		return scores[i].Value > scores[j].Value
 	})
 
@@ -143,6 +158,19 @@ func (quo *Quorum) strs() string {
 	}
 
 	return sb.String()
+}
+
+// makeScore returns the score and whether it changed since the last call. A
+// change of my own vote doesn't tell this, as the score also changes when a live
+// node votes for other IDs.
+func (quo *Quorum) makeScore() (string, bool) {
+	newScore := quo.strs()
+	if quo.score == newScore {
+		return quo.score, false
+	}
+
+	quo.score = newScore
+	return quo.score, true
 }
 
 func (quo *Quorum) makeMyVote() (vote.Vote, bool) {

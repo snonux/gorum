@@ -1,6 +1,8 @@
 package quorum
 
 import (
+	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -179,5 +181,124 @@ func TestLiveNodes(t *testing.T) {
 
 	if newVote, changed := quo.makeMyVote(); changed {
 		t.Errorf("Expected live node list not to be changed: %v", newVote)
+	}
+}
+
+// startQuorum starts a quorum of two nodes with the same priority, ticking every
+// second. It returns a function to vote as "peer", and a function to wait up to
+// two ticks for the next published score.
+func startQuorum(t *testing.T) (func(time.Duration, ...string), func() (string, bool)) {
+	t.Helper()
+
+	conf, _ := config.New(config.WithMyID("me"), config.WithNodes(
+		config.Node{Hostname: "foo", Port: 1234, Priority: 1},
+		config.Node{Hostname: "bar", Port: 4321, Priority: 1}))
+	conf.LoopIntervalS = 1
+
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+
+	quo := New(conf)
+	voteCh, scoreCh := quo.Start(ctx)
+	go func() {
+		// The quorum blocks until its own votes are read.
+		for range voteCh {
+		}
+	}()
+
+	peerVote := func(expiry time.Duration, ids ...string) {
+		quo.Vote(vote.Vote{FromID: "peer", IDs: ids, ExpiresAt: time.Now().Add(expiry)})
+	}
+	nextScore := func() (string, bool) {
+		select {
+		case score := <-scoreCh:
+			return score, true
+		case <-time.After(2 * time.Second):
+			return "", false
+		}
+	}
+
+	return peerVote, nextScore
+}
+
+func TestStartScoreAfterExpiry(t *testing.T) {
+	t.Parallel()
+	peerVote, nextScore := startQuorum(t)
+
+	peerVote(500*time.Millisecond, "foo")
+	if score, _ := nextScore(); score == "" {
+		t.Fatal("Expected a score before the vote expires")
+	}
+
+	// Only the tick can notice this, as no other vote comes in.
+	if score, published := nextScore(); !published || score != "" {
+		t.Errorf("Expected an empty score after the vote expired, got %q (published: %v)",
+			score, published)
+	}
+}
+
+func TestStartScoreAfterChangedRanking(t *testing.T) {
+	t.Parallel()
+	peerVote, nextScore := startQuorum(t)
+
+	peerVote(time.Hour, "foo")
+	if score, _ := nextScore(); !strings.HasPrefix(score, "At position 1 is partner node foo ") {
+		t.Fatalf("Expected foo to be at position 1, got %q", score)
+	}
+
+	// The peer stays live, so this does not change my own vote.
+	peerVote(time.Hour, "bar")
+	if score, published := nextScore(); !strings.HasPrefix(score, "At position 1 is partner node bar ") {
+		t.Errorf("Expected bar to be at position 1, got %q (published: %v)", score, published)
+	}
+}
+
+func TestStartNoScoreWithoutChange(t *testing.T) {
+	t.Parallel()
+	peerVote, nextScore := startQuorum(t)
+
+	// Both nodes tie, so an unstable order would look like a changed score.
+	peerVote(time.Hour, "foo", "bar")
+	if score, _ := nextScore(); strings.Count(score, "\n") != 2 {
+		t.Fatalf("Expected a score with two nodes, got %q", score)
+	}
+
+	go func() {
+		for i := 0; i < 100; i++ {
+			peerVote(time.Hour, "foo", "bar")
+		}
+	}()
+	if score, published := nextScore(); published {
+		t.Errorf("Expected no score as nothing changed, got %q", score)
+	}
+}
+
+func TestStartVotesDespiteIncomingVotes(t *testing.T) {
+	t.Parallel()
+
+	conf, _ := config.New(config.WithMyID("me"))
+	conf.LoopIntervalS = 1
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	quo := New(conf)
+	voteCh, _ := quo.Start(ctx)
+
+	// The peer votes more often than the quorum ticks. It votes for no node, so
+	// there is no score to read.
+	go func() {
+		for ctx.Err() == nil {
+			quo.Vote(vote.Vote{FromID: "peer", ExpiresAt: inOneHour})
+			time.Sleep(300 * time.Millisecond)
+		}
+	}()
+
+	// The new peer causes my first vote, but only a tick causes the second.
+	for i := 1; i <= 2; i++ {
+		select {
+		case <-voteCh:
+		case <-time.After(2 * time.Second):
+			t.Fatalf("Expected my vote number %d within two ticks", i)
+		}
 	}
 }
