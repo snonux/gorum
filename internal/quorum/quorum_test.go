@@ -2,6 +2,7 @@ package quorum
 
 import (
 	"context"
+	"log"
 	"os"
 	"os/exec"
 	"strconv"
@@ -184,6 +185,32 @@ func TestLiveNodes(t *testing.T) {
 
 	if newVote, changed := quo.makeMyVote(); changed {
 		t.Errorf("Expected live node list not to be changed: %v", newVote)
+	}
+}
+
+// TestLogWinner captures the global logger, so it must not run in parallel.
+func TestLogWinner(t *testing.T) {
+	conf, _ := config.New(config.WithNodes(
+		config.Node{Hostname: "foo", Port: 1234, Priority: 1},
+		config.Node{Hostname: "bar", Port: 4321, Priority: 2}))
+	quo := New(conf)
+
+	logged := func() string {
+		var sb strings.Builder
+		out := log.Writer()
+		log.SetOutput(&sb)
+		quo.strs()
+		log.SetOutput(out)
+		return sb.String()
+	}
+
+	if got := logged(); strings.Contains(got, "winner") {
+		t.Errorf("Expected no winner of an empty score, got log:\n%s", got)
+	}
+
+	quo.vote(vote.Vote{FromID: "peer", IDs: []string{"foo", "bar"}, ExpiresAt: inOneHour})
+	if got := logged(); !strings.HasSuffix(got, "the winner is bar\n") {
+		t.Errorf("Expected bar to be logged as the winner, got log:\n%s", got)
 	}
 }
 

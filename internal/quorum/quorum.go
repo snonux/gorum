@@ -130,8 +130,8 @@ func (quo Quorum) scores() (scores Scores) {
 func (quo *Quorum) strs() string {
 	scores := quo.scores()
 	log.Println("quorum scores:", scores)
-	winner, err := scores.Winner()
-	if err != nil {
+	// The error only means that there are no scores, which is already logged above.
+	if winner, err := scores.Winner(); err == nil {
 		log.Println("the winner is", winner.ID)
 	}
 
