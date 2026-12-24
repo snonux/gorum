@@ -2,6 +2,9 @@ package quorum
 
 import (
 	"context"
+	"os"
+	"os/exec"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -300,5 +303,39 @@ func TestStartVotesDespiteIncomingVotes(t *testing.T) {
 		case <-time.After(2 * time.Second):
 			t.Fatalf("Expected my vote number %d within two ticks", i)
 		}
+	}
+}
+
+// TestStartInterval runs itself in a new process for every interval, as Start
+// ends the process if the interval is invalid.
+func TestStartInterval(t *testing.T) {
+	if loopIntervalS := os.Getenv("TEST_LOOP_INTERVAL_S"); loopIntervalS != "" {
+		conf, _ := config.New()
+		conf.LoopIntervalS, _ = strconv.ParseInt(loopIntervalS, 10, 64)
+		New(conf).Start(context.Background())
+		// The ticker would panic in a goroutine, and Start doesn't wait for it.
+		time.Sleep(100 * time.Millisecond)
+		return
+	}
+	t.Parallel()
+
+	for loopIntervalS, valid := range map[string]bool{
+		"-1":                false,
+		"10":                true,  // The default, and the longest valid interval
+		"11":                false, // The vote expiry
+		"9223372037":        false, // Overflows to a negative duration
+		"36028797018963968": false, // Overflows to a duration of 0
+		"18446744074":       false, // Overflows to 290ms, which looks valid
+	} {
+		t.Run(loopIntervalS, func(t *testing.T) {
+			cmd := exec.Command(os.Args[0], "-test.run=^TestStartInterval$")
+			cmd.Env = append(os.Environ(), "TEST_LOOP_INTERVAL_S="+loopIntervalS)
+			out, err := cmd.CombinedOutput()
+
+			rejected := strings.Contains(string(out), "quorum: LoopIntervalS "+loopIntervalS+" should be ")
+			if rejected == valid || (err == nil) != valid {
+				t.Errorf("Expected valid to be %v, got error %v and output:\n%s", valid, err, out)
+			}
+		})
 	}
 }

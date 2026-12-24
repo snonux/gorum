@@ -36,11 +36,12 @@ func (quo Quorum) Start(ctx context.Context) (<-chan vote.Vote, <-chan string) {
 	voteCh := make(chan vote.Vote)
 	scoreCh := make(chan string)
 
-	interval := time.Second * time.Duration(quo.conf.LoopIntervalS)
-	if vote.Expiry <= interval {
+	// Check the seconds, as a large LoopIntervalS overflows the duration.
+	if quo.conf.LoopIntervalS <= 0 || vote.Expiry.Seconds() <= float64(quo.conf.LoopIntervalS) {
 		log.Fatal("quorum: LoopIntervalS ", quo.conf.LoopIntervalS,
-			" should be less than the vote expiry of ", vote.Expiry)
+			" should be greater than 0 and less than the vote expiry of ", vote.Expiry)
 	}
+	interval := time.Second * time.Duration(quo.conf.LoopIntervalS)
 
 	go func() {
 		defer close(voteCh)
